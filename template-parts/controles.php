@@ -49,6 +49,7 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 					<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><strong><?php echo esc_html( $control ); ?></strong></span> <span class="col"><?php echo esc_html( $accion ); ?></span></p>
 				<?php endforeach; ?>
 			</div>
+			<button type="button" id="bitacora-xp-alternar-mandos" aria-pressed="false" hidden>Mandos táctiles</button>
 		</div>
 	</aside>
 	<nav class="hud-barra hud-caja d-flex align-items-stretch" aria-label="Navegación del escenario">
@@ -66,5 +67,5 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 		</ul>
 	</section>
 	<p id="bitacora-xp-ubicacion" class="hud-caja m-0" aria-hidden="true"></p>
-	<p id="bitacora-xp-interaccion" class="hud-caja m-0" hidden><kbd>E / Enter</kbd> Interactuar</p>
+	<p id="bitacora-xp-interaccion" class="hud-caja m-0" hidden><kbd>E / Enter</kbd><strong class="marca-tactil">A</strong> Interactuar</p>
 </div>

@@ -11,7 +11,7 @@ $mapas = bitacora_xp_mapas();
 <?php get_template_part( 'template-parts/controles' ); ?>
 <dialog id="bitacora-xp-lectura" class="rounded p-3" aria-labelledby="bitacora-xp-titulo">
 	<form id="bitacora-xp-cierre" method="dialog" class="float-end">
-		<button class="btn-close" aria-label="<?php esc_attr_e( 'Cerrar', 'bitacora_xp_theme' ); ?>"></button>
+		<button type="button" class="btn-close" aria-label="<?php esc_attr_e( 'Cerrar', 'bitacora_xp_theme' ); ?>"><span class="cierre-narrativo">B · Cerrar</span><span class="cierre-diario">Cerrar</span></button>
 	</form>
 	<h2 id="bitacora-xp-titulo" class="h4 me-5 d-none"><?php echo get_the_title();?></h2>
 	<header class="diario-cabecera align-items-center" hidden>
@@ -31,7 +31,7 @@ $mapas = bitacora_xp_mapas();
 			<p class="dialogo-texto mb-0" aria-hidden="true"></p>
 		</div>
 		<p class="dialogo-anuncio visually-hidden" role="status" aria-atomic="true"></p>
-		<button type="button" class="dialogo-avance btn align-self-end mt-auto" title="E / Enter"><span></span> <span aria-hidden="true">→</span></button>
+		<button type="button" class="dialogo-avance btn align-self-end mt-auto" data-atajo="E / Enter" title="E / Enter"><span class="marca-tactil">A · </span><span class="dialogo-accion"></span> <span aria-hidden="true">→</span></button>
 	</section>
 </dialog>
 <template id="bitacora-xp-plantilla-diario">

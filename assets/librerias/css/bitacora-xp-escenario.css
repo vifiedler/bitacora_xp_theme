@@ -15,6 +15,8 @@ body {
 #bitacora-xp-escenario canvas {
 	display: block;
 	image-rendering: pixelated;
+}
+#bitacora-xp-escenario:has(~ #bitacora-xp-hud[data-entrada="tactil"]) canvas {
 	touch-action: none;
 }
 
@@ -160,6 +162,52 @@ body {
 	display: none;
 }
 
+#bitacora-xp-lectura :is(.marca-tactil, .cierre-diario, .cierre-narrativo),
+#bitacora-xp-hud .marca-tactil,
+#bitacora-xp-hud[data-entrada="tactil"] #bitacora-xp-interaccion kbd {
+	display: none;
+}
+#bitacora-xp-lectura[data-diario] .cierre-diario,
+#bitacora-xp-lectura[data-entrada="tactil"] .marca-tactil,
+#bitacora-xp-lectura[data-entrada="tactil"]:is([data-hito], [data-dialogo]) .cierre-narrativo,
+#bitacora-xp-hud[data-entrada="tactil"] .marca-tactil {
+	display: inline;
+}
+#bitacora-xp-lectura[data-entrada="tactil"][open]:is([data-hito], [data-dialogo]) {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+#bitacora-xp-lectura[data-entrada="tactil"]:is([data-hito], [data-dialogo]) #bitacora-xp-cierre {
+	align-self: flex-end;
+	flex-shrink: 0;
+}
+#bitacora-xp-lectura[data-entrada="tactil"]:is([data-hito], [data-dialogo]) .btn-close {
+	position: static;
+	width: auto;
+	height: auto;
+	min-height: 44px;
+	padding: 4px 12px;
+	border: 2px solid #51665c;
+	border-radius: 0;
+	background: #182f38;
+	color: #fff8e2;
+	opacity: 1;
+	font: 700 16px/24px "Pixelify Sans", monospace;
+}
+#bitacora-xp-lectura[data-entrada="tactil"][data-hito] .contenido-lectura {
+	height: auto;
+	min-height: 0;
+	flex: 1;
+	overflow-y: auto;
+}
+#bitacora-xp-lectura[data-entrada="tactil"] .hito-ventana {
+	min-height: min-content;
+}
+#bitacora-xp-lectura[data-entrada="tactil"] .hito-relato {
+	min-height: min(4.5rem, 22dvh);
+}
+
 /* Los párrafos de medida comparten la celda para reservar la altura del más largo. */
 .dialogo-parrafos > p {
 	grid-area: 1 / 1;
@@ -204,6 +252,9 @@ body {
 }
 
 #bitacora-xp-hud {
+	--seguro-izquierda: env(safe-area-inset-left, 0px);
+	--seguro-derecha: env(safe-area-inset-right, 0px);
+	--seguro-inferior: env(safe-area-inset-bottom, 0px);
 	--tinta: #182f38;
 	--crema: #fff8e2;
 	--acento: #b9d08b;
@@ -252,6 +303,19 @@ body {
 #bitacora-xp-hud :is(button, a):hover { background: #354b52; }
 #bitacora-xp-hud :is(button, a):active { color: #f4c65f; }
 #bitacora-xp-hud :is(button, a):focus-visible { outline: 3px solid #f4c65f; outline-offset: -3px; }
+#bitacora-xp-hud[data-entrada="tactil"] :is(#bitacora-xp-panel-controles, .hud-barra, #bitacora-xp-audio) {
+	pointer-events: auto;
+}
+#bitacora-xp-hud #bitacora-xp-alternar-mandos {
+	min-height: 44px;
+	padding: 4px 10px;
+	margin-block: 4px;
+	border: 2px solid var(--tinta);
+}
+#bitacora-xp-hud #bitacora-xp-alternar-mandos:is([aria-pressed="true"], :hover) {
+	background: var(--tinta);
+	color: var(--crema);
+}
 #bitacora-xp-controles { padding: 0 11px; background-color: var(--crema); }
 #bitacora-xp-controles .row + .row { border-top: 1px solid #d5d5be; }
 #bitacora-xp-controles .row kbd { min-width: 36px; text-align: center; }

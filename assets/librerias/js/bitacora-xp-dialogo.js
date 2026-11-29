@@ -13,7 +13,7 @@
   const texto = vista.querySelector('.dialogo-texto');
   const anuncio = vista.querySelector('.dialogo-anuncio');
   const boton = vista.querySelector('button');
-  const accion = boton.firstElementChild;
+  const accion = boton.querySelector('.dialogo-accion');
   const tituloOriginal = panel.getAttribute('aria-labelledby');
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tiempos = { escritura: 15, apertura: 0.3, cierre: 0.2, cambio: 0.18 };

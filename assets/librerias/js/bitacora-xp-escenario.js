@@ -148,7 +148,7 @@
       const mitad = Math.max(24, radio);
       cara.setInteractive(new Phaser.Geom.Rectangle(-mitad, -mitad, mitad * 2, mitad * 2), Phaser.Geom.Rectangle.Contains);
       cara.on('pointerdown', puntero => {
-        if (hud.dataset.entrada !== 'tactil' || (nombre !== 'B' && juegoBloqueado())) return;
+        if (hud.dataset.entrada !== 'tactil' || juegoBloqueado()) return;
         if (dedos.has(puntero.id)) return;
         const primera = dedos.size === 0;
         dedos.add(puntero.id);
@@ -184,9 +184,15 @@
       capa.setScale(escena.scale.gameSize.width / rect.width, escena.scale.gameSize.height / rect.height);
       const margen = Math.min(16, rect.width * 0.025);
       const ubicacion = document.getElementById('bitacora-xp-ubicacion').getBoundingClientRect();
-      const base = ubicacion.height && ubicacion.top < rect.bottom ? ubicacion.top - rect.top : rect.height;
-      cruceta.setPosition(margen, base - margen - 144);
-      acciones.setPosition(rect.width - margen, rect.height - margen);
+      const estilo = getComputedStyle(hud);
+      const seguro = lado => parseFloat(estilo.getPropertyValue('--seguro-' + lado)) || 0;
+      const izquierda = Math.max(0, seguro('izquierda') - rect.left);
+      const derecha = Math.min(rect.width, window.innerWidth - seguro('derecha') - rect.left);
+      const bajo = Math.min(rect.height, window.innerHeight - seguro('inferior') - rect.top);
+      const base = ubicacion.height && ubicacion.top < rect.bottom ? Math.min(bajo, ubicacion.top - rect.top) : bajo;
+      const escala = Math.min(1, (derecha - izquierda - 3 * margen) / 256, (base - 2 * margen) / 144);
+      cruceta.setScale(escala).setPosition(izquierda + margen, base - margen - 144 * escala);
+      acciones.setScale(escala).setPosition(derecha - margen, bajo - margen);
     }
     function limpiar() {
       capturas.clear();
@@ -198,7 +204,7 @@
     }
     function sincronizar() {
       limpiar();
-      capa.setVisible(hud.dataset.entrada === 'tactil');
+      capa.setVisible(hud.dataset.entrada === 'tactil' && !juegoBloqueado());
       for (const { cara } of botones.values()) cara.input.enabled = capa.visible;
       if (capa.visible) ubicar();
     }
@@ -229,7 +235,7 @@
     canvas.addEventListener('lostpointercapture', terminarCaptura);
     canvas.addEventListener('pointerup', terminarCaptura);
     canvas.addEventListener('pointercancel', terminarCaptura);
-    const cambioLectura = new MutationObserver(limpiar);
+    const cambioLectura = new MutationObserver(sincronizar);
     cambioLectura.observe(lectura, { attributes: true, attributeFilter: ['open'] });
     const cambios = new MutationObserver(sincronizar);
     cambios.observe(hud, { attributes: true, attributeFilter: ['data-entrada', 'data-mundo'] });

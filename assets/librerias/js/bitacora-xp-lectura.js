@@ -57,9 +57,7 @@
     contenido.setAttribute('aria-live', visible ? 'off' : 'polite');
     cabecera.hidden = !visible;
     cabecera.classList.toggle('d-flex', visible);
-    botonCerrar.type = visible ? 'button' : 'submit';
     botonCerrar.classList.toggle('btn-close', !visible);
-    botonCerrar.textContent = visible ? 'Cerrar' : '';
     botonCerrar.setAttribute('aria-label', visible ? 'Cerrar diario de descubrimientos' : nombreCerrar);
     panel.setAttribute('aria-labelledby', visible ? 'diario-encabezado' : titulo.id);
     if (visible) cabecera.append(formulario);
@@ -128,9 +126,7 @@
 
   panel.addEventListener('cancel', solicitarCierre);
   formulario.addEventListener('submit', solicitarCierre);
-  botonCerrar.addEventListener('click', () => {
-    if (botonCerrar.type === 'button') formulario.requestSubmit();
-  });
+  botonCerrar.addEventListener('click', cerrar);
   panel.addEventListener('close', () => {
     if (!panel.open) limpiarLectura();
   });
@@ -246,7 +242,11 @@
       }
       prepararScroll(region);
       const cerrar = elemento('button', 'Cerrar y leer reflexión');
-      cerrar.title = 'Cerrar con E o Enter';
+      cerrar.dataset.atajo = 'Cerrar con E o Enter';
+      if (panel.dataset.entrada !== 'tactil') cerrar.title = cerrar.dataset.atajo;
+      const marca = elemento('span', 'A · ');
+      marca.className = 'marca-tactil';
+      cerrar.prepend(marca);
       const flecha = elemento('span', '→');
       flecha.setAttribute('aria-hidden', 'true');
       cerrar.append(' ', flecha);
@@ -262,6 +262,7 @@
     if (!panel.open || evento.ctrlKey || evento.altKey || evento.metaKey || evento.isComposing) return;
     const narrativo = panel.hasAttribute('data-dialogo');
     const tecla = evento.key.toLowerCase();
+    if (tecla === 'enter' && evento.target === botonCerrar && panel.dataset.entrada === 'tactil') return;
     if (narrativo && tecla === 'escape') {
       evento.preventDefault();
       evento.stopPropagation();
