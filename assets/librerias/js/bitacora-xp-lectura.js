@@ -259,6 +259,7 @@
   }
 
   document.addEventListener('keydown', (evento) => {
+    if (evento.target.closest?.('#bitacora-xp-orientacion')) return;
     if (!panel.open || evento.ctrlKey || evento.altKey || evento.metaKey || evento.isComposing) return;
     const narrativo = panel.hasAttribute('data-dialogo');
     const tecla = evento.key.toLowerCase();

@@ -34,6 +34,12 @@ $mapas = bitacora_xp_mapas();
 		<button type="button" class="dialogo-avance btn align-self-end mt-auto" data-atajo="E / Enter" title="E / Enter"><span class="marca-tactil">A · </span><span class="dialogo-accion"></span> <span aria-hidden="true">→</span></button>
 	</section>
 </dialog>
+<dialog id="bitacora-xp-orientacion" class="text-center" aria-labelledby="bitacora-xp-girar">
+	<i class="bi bi-phone-landscape" aria-hidden="true"></i>
+	<i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+	<h2 id="bitacora-xp-girar" tabindex="-1" autofocus>Gira tu dispositivo para jugar</h2>
+	<button type="button" class="btn pantalla-completa" hidden>Pantalla completa</button>
+</dialog>
 <template id="bitacora-xp-plantilla-diario">
     <?php
     $pestanas = array(

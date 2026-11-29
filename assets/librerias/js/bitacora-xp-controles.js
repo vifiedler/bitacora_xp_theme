@@ -17,6 +17,45 @@
   // En híbridos, el puntero principal decide qué instrucciones mostrar.
   const tactil = window.matchMedia('(pointer: coarse), (pointer: none) and (any-pointer: coarse)');
   const punteroGrueso = window.matchMedia('(any-pointer: coarse)');
+  const vertical = window.matchMedia('(orientation: portrait)');
+  const telefono = window.matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px)');
+  const orientacion = document.getElementById('bitacora-xp-orientacion');
+  const pantallaCompleta = orientacion.querySelector('button');
+  const raiz = document.documentElement;
+  const admitePantallaCompleta = document.fullscreenEnabled && typeof raiz.requestFullscreen === 'function';
+  const admiteBloqueo = typeof screen.orientation?.lock === 'function';
+  pantallaCompleta.addEventListener('click', async () => {
+    pantallaCompleta.disabled = true;
+    try {
+      if (admitePantallaCompleta && !document.fullscreenElement) await raiz.requestFullscreen();
+      if (admiteBloqueo) await screen.orientation.lock('landscape');
+    } catch {
+      // El giro manual sigue disponible aunque el navegador rechace la solicitud.
+    } finally {
+      pantallaCompleta.disabled = false;
+    }
+  });
+  function ajustarOrientacion() {
+    const pedirGiro = telefono.matches && vertical.matches;
+    const destino = pedirGiro ? orientacion : document.getElementById('bitacora-xp-controles');
+    if (pantallaCompleta.parentElement !== destino) destino.append(pantallaCompleta);
+    const ofrecerPantalla = admitePantallaCompleta && !document.fullscreenElement;
+    pantallaCompleta.textContent = ofrecerPantalla ? 'Pantalla completa' : 'Usar orientación horizontal';
+    pantallaCompleta.hidden = !telefono.matches || !(ofrecerPantalla || (pedirGiro && admiteBloqueo));
+    if (pedirGiro) {
+      if (!orientacion.open) orientacion.showModal();
+    } else if (orientacion.open) {
+      orientacion.close();
+      if (!lectura.open && document.activeElement === document.body) {
+        document.getElementById('bitacora-xp-escenario').focus({ preventScroll: true });
+      }
+    }
+  }
+  orientacion.addEventListener('cancel', evento => evento.preventDefault());
+  telefono.addEventListener('change', ajustarOrientacion);
+  vertical.addEventListener('change', ajustarOrientacion);
+  document.addEventListener('fullscreenchange', ajustarOrientacion);
+  ajustarOrientacion();
   function actualizarEntrada() {
     const modo = preferencia || (tactil.matches ? 'tactil' : 'teclado');
     hud.dataset.entrada = modo;

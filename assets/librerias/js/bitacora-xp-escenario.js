@@ -21,6 +21,7 @@
   let retirarEtiquetas;
   const hud = document.getElementById('bitacora-xp-hud');
   const lectura = document.getElementById('bitacora-xp-lectura');
+  const orientacion = document.getElementById('bitacora-xp-orientacion');
   const aviso = document.getElementById('bitacora-xp-interaccion');
   const teclaDiario = 'j';
   document.getElementById('bitacora-xp-tecla-diario').textContent = teclaDiario.toUpperCase();
@@ -190,7 +191,8 @@
       const derecha = Math.min(rect.width, window.innerWidth - seguro('derecha') - rect.left);
       const bajo = Math.min(rect.height, window.innerHeight - seguro('inferior') - rect.top);
       const base = ubicacion.height && ubicacion.top < rect.bottom ? Math.min(bajo, ubicacion.top - rect.top) : bajo;
-      const escala = Math.min(1, (derecha - izquierda - 3 * margen) / 256, (base - 2 * margen) / 144);
+      const escalaPreferida = Phaser.Math.Clamp(rect.height / 400, 1, 1.15);
+      const escala = Math.min(escalaPreferida, (derecha - izquierda - 3 * margen) / 256, (base - 2 * margen) / 144);
       cruceta.setScale(escala).setPosition(izquierda + margen, base - margen - 144 * escala);
       acciones.setScale(escala).setPosition(derecha - margen, bajo - margen);
     }
@@ -237,10 +239,13 @@
     canvas.addEventListener('pointercancel', terminarCaptura);
     const cambioLectura = new MutationObserver(sincronizar);
     cambioLectura.observe(lectura, { attributes: true, attributeFilter: ['open'] });
+    cambioLectura.observe(orientacion, { attributes: true, attributeFilter: ['open'] });
     const cambios = new MutationObserver(sincronizar);
     cambios.observe(hud, { attributes: true, attributeFilter: ['data-entrada', 'data-mundo'] });
     sincronizar();
     escena.scale.on('resize', ubicar);
+    const orientacionViewport = window.matchMedia('(orientation: portrait)');
+    orientacionViewport.addEventListener('change', limpiar);
     escena.input.on('pointerup', soltar);
     escena.input.on('pointerupoutside', soltar);
     window.addEventListener('blur', limpiar);
@@ -253,6 +258,7 @@
       canvas.removeEventListener('pointerup', terminarCaptura);
       canvas.removeEventListener('pointercancel', terminarCaptura);
       escena.scale.off('resize', ubicar);
+      orientacionViewport.removeEventListener('change', limpiar);
       escena.input.off('pointerup', soltar);
       escena.input.off('pointerupoutside', soltar);
       window.removeEventListener('blur', limpiar);
@@ -277,6 +283,13 @@
     };
     ubicarDialogo();
     this.scale.on('resize', ubicarDialogo);
+    const refrescarEscala = () => {
+      this.scale.getParentBounds();
+      this.scale.refresh();
+    };
+    const observarEscenario = new ResizeObserver(refrescarEscala);
+    observarEscenario.observe(contenedor);
+    document.addEventListener('fullscreenchange', refrescarEscala);
     mandos = crearControlesTactiles(this);
     history.replaceState({ ...history.state, bitacoraXP: { mundo, spawn } }, '');
     const volver = (evento) => {
@@ -305,6 +318,8 @@
     this.events.once('shutdown', () => {
       BitacoraXPLectura.cancelar();
       this.scale.off('resize', ubicarDialogo);
+      observarEscenario.disconnect();
+      document.removeEventListener('fullscreenchange', refrescarEscala);
       retirarEtiquetas?.();
       window.removeEventListener('popstate', volver);
       inicio.removeEventListener('click', irAInicio);
@@ -334,7 +349,7 @@
   }
 
   function juegoBloqueado() {
-    return lectura.open || contenedor.inert || !vicente;
+    return orientacion.open || lectura.open || contenedor.inert || !vicente;
   }
 
   function update(tiempo, delta) {
