@@ -17,8 +17,10 @@
   let pisada;
   let vicente;
   let teclas;
+  let mandos;
   let retirarEtiquetas;
   const hud = document.getElementById('bitacora-xp-hud');
+  const lectura = document.getElementById('bitacora-xp-lectura');
   const aviso = document.getElementById('bitacora-xp-interaccion');
   const teclaDiario = 'j';
   document.getElementById('bitacora-xp-tecla-diario').textContent = teclaDiario.toUpperCase();
@@ -67,6 +69,7 @@
       return false;
     }
 
+    mandos?.limpiar();
     if (mundo) BitacoraXPLectura.cancelar();
     elementos.clear(true, true);
     interactivos.length = 0;
@@ -110,12 +113,154 @@
     return true;
   }
 
+  function crearControlesTactiles(escena) {
+    const capa = escena.add.container().setName('controles-tactiles').setDepth(100).setScrollFactor(0);
+    const cruceta = escena.add.container();
+    const acciones = escena.add.container();
+    capa.add([cruceta, acciones]);
+    const botones = new Map();
+    const capturas = new Map();
+    const canvas = escena.game.canvas;
+    const tinta = 0x182f38;
+    const crema = 0xfff8e2;
+    const centro = escena.add.graphics().fillStyle(tinta).fillRect(48, 48, 48, 48);
+    cruceta.add(centro);
+
+    function crearBoton(grupo, nombre, x, y, giro, radio) {
+      const cara = escena.add.graphics().setPosition(x, y).setRotation(giro).setName(nombre);
+      grupo.add(cara);
+      const dedos = new Set();
+      function pintar() {
+        const activo = dedos.size > 0;
+        const borde = activo ? 0xffdc81 : crema;
+        cara.clear().fillStyle(tinta);
+        if (radio) {
+          cara.fillCircle(0, 0, radio);
+          cara.fillStyle(borde).fillCircle(0, 0, radio - 2);
+          cara.fillStyle(activo ? 0x73552d : nombre === 'A' ? 0x914454 : 0x405a64).fillCircle(0, 0, radio - 4);
+        } else {
+          cara.fillRect(-24, -24, 48, 48);
+          cara.fillStyle(borde).fillRect(-21, -21, 42, 42);
+          cara.fillStyle(activo ? 0x73552d : 0x354b52).fillRect(-19, -19, 38, 38);
+          cara.fillStyle(borde).fillTriangle(0, -10, -10, 5, 10, 5);
+        }
+      }
+      const mitad = Math.max(24, radio);
+      cara.setInteractive(new Phaser.Geom.Rectangle(-mitad, -mitad, mitad * 2, mitad * 2), Phaser.Geom.Rectangle.Contains);
+      cara.on('pointerdown', puntero => {
+        if (hud.dataset.entrada !== 'tactil' || (nombre !== 'B' && juegoBloqueado())) return;
+        if (dedos.has(puntero.id)) return;
+        const primera = dedos.size === 0;
+        dedos.add(puntero.id);
+        asociarCaptura(puntero);
+        pintar();
+        if (primera && nombre === 'A') interactuarCerca();
+        if (primera && nombre === 'B') BitacoraXPLectura.cerrar();
+      });
+      const soltar = puntero => { if (dedos.delete(puntero.id)) pintar(); };
+      cara.on('pointerout', soltar);
+      botones.set(nombre, { cara, dedos, pintar, soltar });
+      pintar();
+      if (radio) {
+        const letra = escena.add.text(x, y, nombre, {
+          fontFamily: '"Pixelify Sans", monospace', fontStyle: 'bold', fontSize: '28px', color: '#fff8e2',
+        }).setOrigin(0.5);
+        grupo.add(letra);
+        document.fonts.ready.then(() => { if (letra.scene) letra.updateText(); });
+      }
+    }
+
+    crearBoton(cruceta, 'arriba', 72, 24, 0, 0);
+    crearBoton(cruceta, 'derecha', 120, 72, Math.PI / 2, 0);
+    crearBoton(cruceta, 'abajo', 72, 120, Math.PI, 0);
+    crearBoton(cruceta, 'izquierda', 24, 72, -Math.PI / 2, 0);
+    crearBoton(acciones, 'A', -30, -68, 0, 29);
+    crearBoton(acciones, 'B', -88, -26, 0, 24);
+
+    function ubicar() {
+      const rect = escena.game.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      // Las medidas locales de los mandos representan píxeles CSS del Canvas visible.
+      capa.setScale(escena.scale.gameSize.width / rect.width, escena.scale.gameSize.height / rect.height);
+      const margen = Math.min(16, rect.width * 0.025);
+      const ubicacion = document.getElementById('bitacora-xp-ubicacion').getBoundingClientRect();
+      const base = ubicacion.height && ubicacion.top < rect.bottom ? ubicacion.top - rect.top : rect.height;
+      cruceta.setPosition(margen, base - margen - 144);
+      acciones.setPosition(rect.width - margen, rect.height - margen);
+    }
+    function limpiar() {
+      capturas.clear();
+      for (const boton of botones.values()) {
+        if (!boton.dedos.size) continue;
+        boton.dedos.clear();
+        boton.pintar();
+      }
+    }
+    function sincronizar() {
+      limpiar();
+      capa.setVisible(hud.dataset.entrada === 'tactil');
+      for (const { cara } of botones.values()) cara.input.enabled = capa.visible;
+      if (capa.visible) ubicar();
+    }
+    const soltar = puntero => botones.forEach(boton => boton.soltar(puntero));
+    // Phaser procesa TouchEvent. El pointerId de la captura implícita del Canvas
+    // pertenece a PointerEvent y puede diferir del identificador del mismo dedo.
+    function iniciarCaptura(evento) {
+      if (capa.visible && evento.pointerType === 'touch') {
+        capturas.set(evento.pointerId, { x: evento.clientX, y: evento.clientY });
+      }
+    }
+    function asociarCaptura(puntero) {
+      const toque = Array.from(puntero.event.changedTouches || []).find(t => t.identifier === puntero.identifier);
+      if (!toque) return;
+      for (const captura of capturas.values()) {
+        if (!captura.puntero && Math.abs(captura.x - toque.clientX) < 1 && Math.abs(captura.y - toque.clientY) < 1) {
+          captura.puntero = puntero;
+          break;
+        }
+      }
+    }
+    function terminarCaptura(evento) {
+      const captura = capturas.get(evento.pointerId);
+      if (captura?.puntero) soltar(captura.puntero);
+      capturas.delete(evento.pointerId);
+    }
+    canvas.addEventListener('pointerdown', iniciarCaptura);
+    canvas.addEventListener('lostpointercapture', terminarCaptura);
+    canvas.addEventListener('pointerup', terminarCaptura);
+    canvas.addEventListener('pointercancel', terminarCaptura);
+    const cambioLectura = new MutationObserver(limpiar);
+    cambioLectura.observe(lectura, { attributes: true, attributeFilter: ['open'] });
+    const cambios = new MutationObserver(sincronizar);
+    cambios.observe(hud, { attributes: true, attributeFilter: ['data-entrada', 'data-mundo'] });
+    sincronizar();
+    escena.scale.on('resize', ubicar);
+    escena.input.on('pointerup', soltar);
+    escena.input.on('pointerupoutside', soltar);
+    window.addEventListener('blur', limpiar);
+    escena.events.once('shutdown', () => {
+      cambios.disconnect();
+      cambioLectura.disconnect();
+      limpiar();
+      canvas.removeEventListener('pointerdown', iniciarCaptura);
+      canvas.removeEventListener('lostpointercapture', terminarCaptura);
+      canvas.removeEventListener('pointerup', terminarCaptura);
+      canvas.removeEventListener('pointercancel', terminarCaptura);
+      escena.scale.off('resize', ubicar);
+      escena.input.off('pointerup', soltar);
+      escena.input.off('pointerupoutside', soltar);
+      window.removeEventListener('blur', limpiar);
+      capa.destroy();
+      mandos = null;
+    });
+    return { limpiar, pulsado: nombre => botones.get(nombre).dedos.size > 0 };
+  }
+
   function create() {
     elementos = this.add.group();
     const entrada = history.state?.bitacoraXP;
     const spawn = entrada?.mundo === mundoInicial ? entrada.spawn : config.mapas[mundoInicial].spawn;
     if (!mostrarMapa(this, mundoInicial, spawn)) return;
-    const lectura = document.getElementById('bitacora-xp-lectura');
     const ubicarDialogo = () => {
       const rect = this.game.canvas.getBoundingClientRect();
       lectura.style.setProperty('--bitacora-ancho-canvas', rect.width + 'px');
@@ -126,6 +271,7 @@
     };
     ubicarDialogo();
     this.scale.on('resize', ubicarDialogo);
+    mandos = crearControlesTactiles(this);
     history.replaceState({ ...history.state, bitacoraXP: { mundo, spawn } }, '');
     const volver = (evento) => {
       const destino = evento.state?.bitacoraXP;
@@ -181,14 +327,24 @@
     return hasta;
   }
 
+  function juegoBloqueado() {
+    return lectura.open || contenedor.inert || !vicente;
+  }
+
   function update(tiempo, delta) {
-    if (!vicente || document.activeElement !== contenedor) {
+    const tecladoActivo = document.activeElement === contenedor;
+    const tactil = hud.dataset.entrada === 'tactil';
+    if (juegoBloqueado() || (!tecladoActivo && !tactil)) {
       indicar(null);
       return;
     }
     indicar(interactivoCercano()?.objeto, this.scale.gameSize);
-    const dx = Number(teclas.D.isDown || teclas.RIGHT.isDown) - Number(teclas.A.isDown || teclas.LEFT.isDown);
-    const dy = Number(teclas.S.isDown || teclas.DOWN.isDown) - Number(teclas.W.isDown || teclas.UP.isDown);
+    const derecha = (tecladoActivo && (teclas.D.isDown || teclas.RIGHT.isDown)) || (tactil && mandos.pulsado('derecha'));
+    const izquierda = (tecladoActivo && (teclas.A.isDown || teclas.LEFT.isDown)) || (tactil && mandos.pulsado('izquierda'));
+    const abajo = (tecladoActivo && (teclas.S.isDown || teclas.DOWN.isDown)) || (tactil && mandos.pulsado('abajo'));
+    const arriba = (tecladoActivo && (teclas.W.isDown || teclas.UP.isDown)) || (tactil && mandos.pulsado('arriba'));
+    const dx = Number(derecha) - Number(izquierda);
+    const dy = Number(abajo) - Number(arriba);
     if (!dx && !dy) return;
 
     const paso = 210 * Math.min(delta, 50) / 1000 / Math.hypot(dx, dy);
@@ -222,6 +378,11 @@
       return;
     }
 
+    interactuarCerca();
+  }
+
+  function interactuarCerca() {
+    if (juegoBloqueado()) return;
     const cercano = interactivoCercano();
     if (cercano) window.BitacoraXPLectura.interactuar(cercano.capa, cercano.objeto.name, mundo);
   }
@@ -251,7 +412,7 @@
     antialias: false,
     roundPixels: false,
     audio: { noAudio: true },
-    input: { keyboard: { target: contenedor }, mouse: false, touch: false, gamepad: false },
+    input: { keyboard: { target: contenedor }, mouse: false, touch: { capture: false }, activePointers: 2, gamepad: false },
     // Escala el mapa y sus sprites juntos, manteniendo visible el escenario completo.
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
     scene: { preload, create, update },

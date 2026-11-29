@@ -283,5 +283,9 @@
     if (!narrativo && tipoLectura === 'diario') panel.close();
   }, true);
 
-  window.BitacoraXPLectura = Object.freeze({ abrirDiario, interactuar, cancelar });
+  function cerrar() {
+    if (panel.open) formulario.requestSubmit();
+  }
+
+  window.BitacoraXPLectura = Object.freeze({ abrirDiario, interactuar, cerrar, cancelar });
 }());

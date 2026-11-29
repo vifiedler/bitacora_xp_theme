@@ -15,6 +15,7 @@ body {
 #bitacora-xp-escenario canvas {
 	display: block;
 	image-rendering: pixelated;
+	touch-action: none;
 }
 
 #bitacora-xp-escenario[data-mundo="plaza-central"] { background-color: #82bb94; }
