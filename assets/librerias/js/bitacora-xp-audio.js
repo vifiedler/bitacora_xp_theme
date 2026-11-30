@@ -4,7 +4,7 @@
   let configuracion = null;
   let carga = null;
   const clavePreferencias = 'bitacora_xp_audio_v1';
-  let nivel = 0.4;
+  let nivel = 0.30;
   let silenciado = false;
   const duracionFundido = 1500;
   const pistas = new Map();
