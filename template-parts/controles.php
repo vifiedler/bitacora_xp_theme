@@ -62,7 +62,7 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 		<p class="mb-1"><?php echo esc_html( $textos['descripcion_audio'] ); ?></p>
 		<div class="d-flex justify-content-between align-items-center gap-2">
 			<label for="bitacora-xp-volumen"><?php echo esc_html( $textos['etiqueta_volumen'] ); ?></label>
-			<output for="bitacora-xp-volumen" aria-live="off">30 %</output>
+			<output for="bitacora-xp-volumen" aria-live="off">10 %</output>
 		</div>
 		<input id="bitacora-xp-volumen" class="w-100" type="range" min="0" max="100" step="1" value="30">
 		<button type="button" id="bitacora-xp-silencio" class="px-2" aria-pressed="false" data-reactivar="<?php echo esc_attr( $textos['etiqueta_activar_audio'] ); ?>">
