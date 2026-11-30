@@ -109,6 +109,7 @@
 
   function cerrar() {
     if (estado === 'closed' || estado === 'closing') return;
+    window.BitacoraXPAudio.interaccion();
     estado = 'closing';
     detenerEscritura();
     animacion?.kill();
@@ -123,6 +124,7 @@
 
   function avanzar() {
     if (estado === 'typing') {
+      window.BitacoraXPAudio.interaccion();
       completar();
       return;
     }
@@ -132,6 +134,7 @@
       return;
     }
     indice++;
+    window.BitacoraXPAudio.interaccion();
     if (reducido.matches) {
       escribir();
       return;

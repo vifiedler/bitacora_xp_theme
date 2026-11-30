@@ -10,6 +10,8 @@
   let habilitado = true;
   let activa = null;
   let pistaBloqueada = null;
+  let efecto = null;
+  let reanudandoContexto = null;
   const gestos = ['pointerdown', 'touchend', 'keydown'];
 
   function iniciar() {
@@ -31,6 +33,34 @@
 
   function obtenerEfecto() {
     return configuracion?.interaccion ?? null;
+  }
+
+  function prepararEfecto() {
+    const url = obtenerEfecto();
+    if (efecto || !url || !global.Howler?.usingWebAudio || typeof global.Howl !== 'function') return;
+    efecto = new global.Howl({
+      src: [url], html5: false, autoplay: false, loop: false, preload: false,
+      volume: volumen * 0.75,
+      onloaderror() { this.unload(); },
+    });
+    efecto.load();
+  }
+
+  function interaccion() {
+    const motor = global.Howler;
+    if (!habilitado || !motor || !motor.volume() || motor.masterGain?.gain.value === 0) return;
+    prepararEfecto();
+    if (!motor.ctx || !efecto || efecto.state() !== 'loaded') return;
+    if (motor.ctx.state !== 'running') {
+      // Howler también suspende el contexto por inactividad. Despertarlo no reproduce el gesto anterior.
+      if (motor.state === 'suspended' && motor.ctx.state === 'suspended' && !reanudandoContexto) {
+        reanudandoContexto = motor.ctx.resume().catch(() => {}).finally(() => { reanudandoContexto = null; });
+      }
+      return;
+    }
+    if (motor.state === 'suspending') return;
+    if (efecto.playing()) efecto.stop();
+    efecto.play();
   }
 
   function estaPreparado() {
@@ -115,8 +145,10 @@
       if (id !== pista.id || !pista.arrancando || pistas.get(url) !== pista) return;
       pista.arrancando = false;
       if (pistaBloqueada === pista) esperarDesbloqueo(null);
-      if (habilitado && url === obtenerPista(mundoSolicitado)) hacerTransicion(pista);
-      else liberar(pista);
+      if (habilitado && url === obtenerPista(mundoSolicitado)) {
+        hacerTransicion(pista);
+        prepararEfecto();
+      } else liberar(pista);
     });
     sonido.on('loaderror', () => {
       if (pistas.get(url) !== pista) return;
@@ -178,6 +210,6 @@
   }
 
   global.BitacoraXPAudio = Object.freeze({
-    iniciar, obtenerPista, obtenerEfecto, estaPreparado, cambiarMundo, activar,
+    iniciar, obtenerPista, obtenerEfecto, estaPreparado, cambiarMundo, activar, interaccion,
   });
 })(window);

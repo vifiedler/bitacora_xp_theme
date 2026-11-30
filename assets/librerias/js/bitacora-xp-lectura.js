@@ -74,6 +74,7 @@
 
   function limpiarLectura() {
     ++consulta;
+    contenido.removeEventListener('shown.bs.tab', BitacoraXPAudio.interaccion);
     limpiarAnimacion();
     detenerScroll();
     delete panel.dataset.hito;
@@ -100,6 +101,7 @@
     evento.preventDefault();
     if (cerrando || !panel.open) return;
     cerrando = true;
+    BitacoraXPAudio.interaccion();
     detenerScroll();
     const turno = ++consulta;
     const pendiente = lecturaActual;
@@ -128,7 +130,10 @@
   formulario.addEventListener('submit', solicitarCierre);
   botonCerrar.addEventListener('click', cerrar);
   panel.addEventListener('close', () => {
-    if (!panel.open) limpiarLectura();
+    if (!panel.open) {
+      if (tipoLectura === 'diario') BitacoraXPAudio.interaccion();
+      limpiarLectura();
+    }
   });
   movimientoReducido.addEventListener('change', () => {
     if (movimientoReducido.matches) {
@@ -162,6 +167,7 @@
     contenido.textContent = 'Cargando…';
     mostrarCabeceraDiario(tipo === 'diario');
     if (!panel.open) panel.showModal();
+    if (tipo === 'diario') BitacoraXPAudio.interaccion();
     panel.scrollTop = 0;
     if (tipo === 'hitos' && !movimientoReducido.matches) {
       const { y, duration, ease } = movimiento.apertura;
@@ -177,6 +183,9 @@
       contenido.replaceChildren(lectura.cuerpo);
       if (tipo === 'diario') {
         bootstrap.Tab.getOrCreateInstance(contenido.querySelector('[role="tab"]')).show();
+        contenido.addEventListener('shown.bs.tab', BitacoraXPAudio.interaccion);
+      } else {
+        BitacoraXPAudio.interaccion();
       }
     } catch (error) {
       if (turno !== consulta || !panel.open) return;
@@ -200,13 +209,16 @@
         if (capa === 'npc') {
           const npc = await BitacoraXPData.obtenerNPC(mundo, codigo);
           if (!npc) throw new Error('NPC sin datos: ' + codigo);
-          return { hablante: npc.nombre, texto: npc.dialogo };
+          return { hablante: npc.nombre, texto: npc.dialogo, alPresentar: BitacoraXPAudio.interaccion };
         }
         const { descubrimientos } = await BitacoraXPDescubrimientos.obtenerTodos();
         const entrada = descubrimientos.find((extra) => extra.codigo === codigo && extra.mundo === mundo);
         if (!entrada) throw new Error('Descubrimiento sin datos: ' + codigo);
         return { hablante: entrada.titulo, texto: entrada.contenido,
-          alPresentar: () => BitacoraXPDiario.registrar(entrada.codigo, descubrimientos) };
+          alPresentar: () => {
+            BitacoraXPDiario.registrar(entrada.codigo, descubrimientos);
+            BitacoraXPAudio.interaccion();
+          } };
       });
       return;
     }

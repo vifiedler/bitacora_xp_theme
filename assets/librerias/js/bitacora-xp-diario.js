@@ -107,6 +107,11 @@
     if (catalogo !== descubrimientos) {
       catalogo = descubrimientos;
       vista = document.querySelector('#bitacora-xp-plantilla-diario').content.firstElementChild.cloneNode(true);
+      vista.addEventListener('toggle', evento => {
+        if (evento.target.matches('details') && vista.closest('dialog[open][data-diario]')) {
+          BitacoraXPAudio.interaccion();
+        }
+      }, true);
       const total = vista.querySelector('#diario-total .diario-listas');
       for (const panel of vista.querySelectorAll('.tab-pane:not(#diario-total)')) {
         const lista = document.createElement('ul');
