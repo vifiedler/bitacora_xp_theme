@@ -306,9 +306,7 @@ body {
 	box-shadow: 4px 4px 0 rgb(19 45 54 / 42%);
 }
 #bitacora-xp-panel-controles {
-	top: var(--margen);
-	left: var(--margen);
-	width: min(96%, max(22.5rem, 25cqw));
+	width: min(100%, max(22.5rem, 25cqw));
 }
 #bitacora-xp-hud h2 {
 	margin: 0;
@@ -364,15 +362,17 @@ body {
 	color: var(--tinta);
 	font: 700 16px/24px "Roboto Mono", monospace;
 }
-.hud-barra {
+.hud-superior {
 	top: var(--margen);
 	right: var(--margen);
-	width: min(32rem, 54%);
-	min-height: 52px;
+	left: var(--margen);
 }
-.hud-barra > * { display: grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 5px; flex: 1; }
-#bitacora-xp-hud .hud-barra > * + * { border-left: 1px solid #546965; }
-#bitacora-xp-audio { right: var(--margen); top: calc(var(--margen) + 56px); width: min(332px, 96%); z-index: 2; }
+.hud-navegacion {
+	width: min(100%, 20rem);
+	max-height: calc(100cqh - 2 * var(--margen));
+}
+.hud-barra .col-4 + .col-4 { border-inline-start: 1px solid #546965; }
+.hud-barra .col-12 { border-top: 1px solid #546965; }
 #bitacora-xp-volumen { pointer-events: auto; accent-color: var(--tinta); min-height: 24px; }
 #bitacora-xp-hud #bitacora-xp-silencio { min-height: 44px; border: 2px solid var(--tinta); }
 #bitacora-xp-hud #bitacora-xp-silencio:is(:hover, [aria-pressed="true"]) { background: var(--tinta); color: var(--crema); }
@@ -398,21 +398,11 @@ body {
 
 /* HUD compacto según el ancho disponible del Canvas. */
 @container (max-width: 720px) {
-	.hud-barra { left: var(--margen); width: calc(100% - 2 * var(--margen)); min-height: 38px; }
-	#bitacora-xp-panel-controles { top: calc(var(--margen) + 42px); z-index: 1; }
-	#bitacora-xp-audio { top: calc(var(--margen) + 42px); }
+	/* Cuando Controles pasa a la siguiente línea, reserva sitio para su cabecera. */
+	.hud-navegacion { max-height: calc(100cqh - 2 * var(--margen) - 3rem); }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { width: auto; font-size: 16px; line-height: 24px; padding-block: 2px; }
 }
-@container (max-width: 510px) {
-	.hud-barra { flex-wrap: wrap; }
-	.hud-barra > #bitacora-xp-agradecimientos { flex-basis: 100%; }
-	#bitacora-xp-panel-controles, #bitacora-xp-audio { top: calc(var(--margen) + 5rem); }
-}
 @media (max-aspect-ratio: 1/1) and (max-width: 720px) {
-	/* Aprovecha las bandas de Phaser sin tapar el mapa en vertical. */
-	.hud-barra { top: auto; bottom: calc(100% + 4px); }
-	#bitacora-xp-panel-controles { top: 0; }
-	#bitacora-xp-audio { top: 0; }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { top: calc(100% + 4px); bottom: auto; }
 }
 
@@ -425,16 +415,13 @@ body {
 		height: calc(100dvh - var(--superior) - env(safe-area-inset-bottom, 0px));
 	}
 	#bitacora-xp-hud { --margen: 4px; }
-	#bitacora-xp-hud .hud-barra {
-		left: auto;
-		right: var(--margen);
+	.hud-navegacion {
 		width: min(53%, 19rem);
-		min-height: 44px;
-		flex-wrap: wrap;
+		min-width: min(100%, 13.5rem);
+		max-height: calc(100cqh - 2 * var(--margen) - var(--seguro-inferior));
 	}
-	.hud-barra > #bitacora-xp-agradecimientos { flex-basis: 100%; }
-	#bitacora-xp-hud .hud-barra > * { min-height: 44px; }
-	#bitacora-xp-panel-controles { top: var(--margen); width: max-content; max-width: 45%; }
+	.hud-barra .col-4 > * { min-height: 44px; }
+	#bitacora-xp-panel-controles { width: max-content; max-width: 45%; }
 	#bitacora-xp-hud .hud-titulo-controles { flex-wrap: wrap; padding: 0 6px; }
 	#bitacora-xp-hud .hud-titulo-controles h2 { font-size: 20px; line-height: 24px; }
 	#bitacora-xp-alternar-controles { min-height: 44px; }
@@ -442,7 +429,6 @@ body {
 	#bitacora-xp-controles .row { column-gap: .25rem; }
 	#bitacora-xp-hud .pantalla-completa { min-height: 44px; margin-block: 4px; border: 2px solid var(--tinta); }
 	#bitacora-xp-hud .pantalla-completa:hover { color: var(--crema); }
-	#bitacora-xp-audio { top: 102px; width: min(53%, 19rem); max-height: clamp(44px, calc(100cqh - 238px), 45dvh); overflow-y: auto; }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { width: auto; padding: 2px 8px; }
 
 	#bitacora-xp-lectura {
