@@ -4,14 +4,14 @@
   let configuracion = null;
   let carga = null;
   const clavePreferencias = 'bitacora_xp_audio_v1';
-  let nivel = 0.01;
+  let nivel = 0.30;
   let silenciado = false;
   const duracionFundido = 1500;
   const pistas = new Map();
   let mundoSolicitado = null;
   let habilitado = true;
   let activa = null;
-  let pistaBloqueada = null;
+  let escuchandoGestos = false;
   let efecto = null;
   let reanudandoContexto = null;
   const gestos = ['pointerdown', 'touchend', 'keydown'];
@@ -105,30 +105,28 @@
   }
 
   function reintentar() {
-    if (pistaBloqueada && pistaBloqueada.url === obtenerPista(mundoSolicitado)) reproducir(pistaBloqueada);
+    const pista = pistas.get(obtenerPista(mundoSolicitado));
+    if (!pista) return;
+    if (pista.estado === 'solicitada') pista.reintentoPendiente = true;
+    else reproducir(pista);
   }
 
   function alGesto(evento) {
     if (!evento.isTrusted || evento.repeat) return;
-    if (evento.target.closest?.('#bitacora-xp-escenario, #bitacora-xp-hud, #bitacora-xp-lectura, #bitacora-xp-orientacion')) reintentar();
+    reintentar();
   }
 
-  function esperarDesbloqueo(pista) {
-    if (pistaBloqueada === pista) return;
-    if (pistaBloqueada) {
-      pistaBloqueada.sonido.off('unlock', reintentar);
-      for (const gesto of gestos) document.removeEventListener(gesto, alGesto, true);
-    }
-    pistaBloqueada = pista;
-    if (pista) {
-      pista.sonido.on('unlock', reintentar);
-      for (const gesto of gestos) document.addEventListener(gesto, alGesto, { capture: true, passive: true });
+  function escucharGestos(escuchar) {
+    if (escuchandoGestos === escuchar) return;
+    escuchandoGestos = escuchar;
+    for (const gesto of gestos) {
+      if (escuchar) global.addEventListener(gesto, alGesto, { capture: true, passive: true });
+      else global.removeEventListener(gesto, alGesto, true);
     }
   }
 
   function liberar(pista) {
     if (pistas.get(pista.url) !== pista) return;
-    if (pistaBloqueada === pista) esperarDesbloqueo(null);
     pistas.delete(pista.url);
     pista.sonido.off();
     pista.sonido.unload();
@@ -170,80 +168,106 @@
   }
 
   function preparar(url) {
+    escucharGestos(true);
     const sonido = new global.Howl({
-      src: [url], html5: true, loop: true, autoplay: false, preload: false, volume: 1,
+      src: [url], html5: true, loop: true, autoplay: false, preload: false, volume: activa ? 0 : 1,
     });
-    const pista = { url, sonido, arrancando: false, id: null, finSalida: null };
+    const pista = { url, sonido, estado: 'cargando', id: null, finSalida: null, reintentoPendiente: false };
     pistas.set(url, pista);
     sonido.once('load', () => {
-      if (pistas.get(url) === pista && url === obtenerPista(mundoSolicitado)) sincronizar();
+      if (pistas.get(url) !== pista || url !== obtenerPista(mundoSolicitado)) return;
+      pista.estado = 'preparada';
+      reproducir(pista);
+    });
+    sonido.once('unlock', () => {
+      if (pistas.get(url) === pista && url === obtenerPista(mundoSolicitado)) reintentar();
     });
     sonido.on('play', id => {
-      if (id !== pista.id || !pista.arrancando || pistas.get(url) !== pista) return;
-      pista.arrancando = false;
-      if (pistaBloqueada === pista) esperarDesbloqueo(null);
-      if (habilitado && url === obtenerPista(mundoSolicitado)) {
-        hacerTransicion(pista);
-        prepararEfecto();
-      } else liberar(pista);
+      if (pistas.get(url) !== pista || id !== pista.id || !sonido.playing(id)) return;
+      // Un loop HTML5 también emite play, incluso durante su fundido de salida.
+      if (pista.estado === 'reproduciendo') return;
+      if (url !== obtenerPista(mundoSolicitado)) return liberar(pista);
+      pista.estado = 'reproduciendo';
+      escucharGestos(false);
+      hacerTransicion(pista);
+      prepararEfecto();
     });
-    sonido.on('loaderror', () => {
+    sonido.on('loaderror', (id, motivo) => {
       if (pistas.get(url) !== pista) return;
+      console.warn('[Bitácora XP] Error al cargar la música:', url, motivo);
       if (activa === pista) activa = null;
       liberar(pista);
-      if (url === obtenerPista(mundoSolicitado)) hacerTransicion(null);
-    });
-    sonido.on('playerror', id => {
-      if (id !== pista.id || pistas.get(url) !== pista) return;
-      if (activa === pista) activa = null;
-      pista.arrancando = false;
-      if (url !== obtenerPista(mundoSolicitado)) {
-        liberar(pista);
-        return;
+      if (url === obtenerPista(mundoSolicitado)) {
+        escucharGestos(false);
+        hacerTransicion(null);
       }
-      hacerTransicion(null);
-      if (habilitado) esperarDesbloqueo(pista);
+    });
+    sonido.on('playerror', (id, motivo) => {
+      if (id !== pista.id || pistas.get(url) !== pista) return;
+      if (pista.estado === 'reproduciendo' && sonido.playing(id)) return;
+      if (url !== obtenerPista(mundoSolicitado)) return liberar(pista);
+      if (activa === pista) activa = null;
+      if (pista.estado !== 'bloqueada') console.warn('[Bitácora XP] Error al reproducir la música:', url, motivo);
+      pista.estado = 'bloqueada';
+      escucharGestos(true);
+      // Un gesto puede llegar antes de que Howler comunique el rechazo de play().
+      if (pista.reintentoPendiente) reproducir(pista);
     });
     sonido.load();
   }
 
   function reproducir(pista) {
-    if (!habilitado || pista.arrancando) return;
-    pista.arrancando = true;
-    pista.sonido.volume(0);
-    pista.id = pista.sonido.play();
+    if (!habilitado || (pista.estado !== 'preparada' && pista.estado !== 'bloqueada')) return;
+    if (pista.id !== null && pista.sonido.playing(pista.id)) return;
+    pista.reintentoPendiente = false;
+    pista.estado = 'solicitada';
+    // Reintentar la misma voz HTML5 evita crear otra reproducción del mismo archivo.
+    pista.id = pista.id === null ? pista.sonido.play() : pista.sonido.play(pista.id);
+    if (pista.id == null) {
+      pista.id = null;
+      pista.estado = 'bloqueada';
+      console.warn('[Bitácora XP] Howler no pudo iniciar la música:', pista.url);
+    }
   }
 
   function sincronizar() {
     const url = obtenerPista(mundoSolicitado);
     for (const pista of pistas.values()) {
-      if (pista.url !== url && pista !== activa && !pista.finSalida && !pista.arrancando) liberar(pista);
+      if (pista.url !== url && pista !== activa && !pista.finSalida) liberar(pista);
     }
-    if (!url) return hacerTransicion(null);
+    if (!url) {
+      escucharGestos(false);
+      if (mundoSolicitado) console.warn('[Bitácora XP] Falta la URL de música para el mundo:', mundoSolicitado);
+      return hacerTransicion(null);
+    }
     const pista = pistas.get(url);
     if (!pista) return preparar(url);
-    if (!habilitado || pista === activa || pista === pistaBloqueada || pista.sonido.state() !== 'loaded') return;
-    if (pista.finSalida) return hacerTransicion(pista);
+    if (pista === activa || pista.finSalida) {
+      escucharGestos(false);
+      return hacerTransicion(pista);
+    }
     reproducir(pista);
   }
 
   function actualizarMusica() {
-    if (typeof global.Howl !== 'function') return;
+    if (typeof global.Howl !== 'function') return escucharGestos(false);
     if (configuracion) return sincronizar();
     // Leer el mundo vigente al resolver REST, aunque Phaser ya haya cambiado de mapa.
-    return iniciar().then(sincronizar, error => console.warn('[Bitácora XP] Audio:', error.message));
+    return iniciar().then(sincronizar, error => {
+      escucharGestos(false);
+      console.warn('[Bitácora XP] Error al cargar la configuración REST de audio:', error.message);
+    });
   }
 
   function cambiarMundo(mundo) {
     mundoSolicitado = mundo;
-    if (pistaBloqueada && pistaBloqueada.url !== obtenerPista(mundo)) esperarDesbloqueo(null);
+    escucharGestos(Boolean(mundo) && activa?.url !== obtenerPista(mundo));
     actualizarMusica();
   }
 
   function activar() {
     habilitado = true;
-    if (pistaBloqueada) reintentar();
-    else actualizarMusica();
+    actualizarMusica();
   }
 
   global.BitacoraXPAudio = Object.freeze({
