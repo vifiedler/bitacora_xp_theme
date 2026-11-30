@@ -60,6 +60,7 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 		<a id="bitacora-xp-inicio" href="<?php echo esc_url( bitacora_xp_enlace_mapa( 'plaza-central' ) ); ?>"><i class="bi bi-house-fill" aria-hidden="true"></i> Inicio</a>
 		<button type="button" id="bitacora-xp-abrir-diario" aria-label="Abrir diario de descubrimiento"><i class="bi bi-book" aria-hidden="true"></i> Diario</button>
 		<button type="button" id="bitacora-xp-alternar-audio" aria-expanded="false" aria-controls="bitacora-xp-audio"><i class="bi bi-volume-up-fill" aria-hidden="true"></i> Audio</button>
+		<button type="button" id="bitacora-xp-acerca" aria-haspopup="dialog" aria-controls="bitacora-xp-bienvenida">Acerca de</button>
 	</nav>
 	<section id="bitacora-xp-audio" class="hud-caja p-2 d-none" aria-labelledby="bitacora-xp-titulo-audio">
 		<h2 id="bitacora-xp-titulo-audio"><?php echo esc_html( $textos['titulo_audio'] ); ?></h2>

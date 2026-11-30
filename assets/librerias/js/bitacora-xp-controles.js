@@ -76,7 +76,10 @@
     pantallaCompleta.textContent = ofrecerPantalla ? 'Pantalla completa' : 'Usar orientación horizontal';
     pantallaCompleta.hidden = !telefono.matches || !(ofrecerPantalla || (pedirGiro && admiteBloqueo));
     if (pedirGiro) {
-      if (!orientacion.open) orientacion.showModal();
+      if (!orientacion.open) {
+        orientacion.dispatchEvent(new Event('bitacora:pedir-giro'));
+        orientacion.showModal();
+      }
     } else if (orientacion.open) {
       orientacion.close();
       if (!lectura.open && document.activeElement === document.body) {

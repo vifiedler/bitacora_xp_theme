@@ -1,0 +1,41 @@
+/* Ventana de Recursos. Solo la zona de lectura se desplaza. */
+#bitacora-xp-bienvenida {
+	--tinta: #182f38;
+	--papel: #fff8e2;
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(52rem, calc(100% - 2rem));
+	max-width: none;
+	height: min(40rem, calc(100vh - 2rem));
+	height: min(40rem, calc(100dvh - 2rem));
+	max-height: none;
+	padding: 0;
+	overflow: hidden;
+	border: 4px solid var(--tinta);
+	border-radius: 0;
+	background: var(--papel);
+	color: var(--tinta);
+	box-shadow: inset 0 0 0 2px #c5b995, 4px 4px 0 #6c6554;
+	font: 400 1rem/1.6 "Roboto Mono", monospace;
+}
+#bitacora-xp-bienvenida[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#bitacora-xp-bienvenida::backdrop { background: rgb(16 32 38 / 32%); }
+#bitacora-xp-bienvenida > header, #bitacora-xp-bienvenida > footer .btn {
+	background: var(--tinta);
+	color: var(--papel);
+}
+#bitacora-xp-bienvenida .bienvenida-recursos {
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	overflow-wrap: anywhere;
+}
+#bitacora-xp-bienvenida :is(img, video) { max-width: 100%; height: auto; }
+#bitacora-xp-bienvenida > footer { border-top: 2px solid #c5b995; }
+#bitacora-xp-bienvenida > footer .btn { min-height: 44px; font: inherit; }
+#bitacora-xp-bienvenida > footer .btn:hover { background: #354b52; }
+#bitacora-xp-bienvenida :focus-visible { outline: 3px solid #ad731b; outline-offset: -3px; }

@@ -28,6 +28,8 @@ function bitacora_xp_cargar_css()
     wp_enqueue_style('bitacora-xp-iconos');
     wp_enqueue_style('bitacora-xp-general');
     if (bitacora_xp_mundo_actual()) {
+        $bienvenida = '/assets/librerias/css/bitacora-xp-bienvenida.css';
+        wp_enqueue_style('bitacora-xp-bienvenida', $uri . $bienvenida, array('bitacora-xp-escenario'), (string) filemtime($directorio . $bienvenida), 'all');
         wp_enqueue_style('bitacora-xp-escenario');
         wp_enqueue_style('bitacora-xp-diario', $uri . $diario, array('bitacora-xp-escenario'), (string) filemtime($directorio . $diario), 'all');
     }

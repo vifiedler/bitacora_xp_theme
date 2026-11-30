@@ -28,6 +28,7 @@
   const hud = document.getElementById('bitacora-xp-hud');
   const lectura = document.getElementById('bitacora-xp-lectura');
   const orientacion = document.getElementById('bitacora-xp-orientacion');
+  const bienvenida = document.getElementById('bitacora-xp-bienvenida');
   const aviso = document.getElementById('bitacora-xp-interaccion');
   const teclaDiario = 'j';
   document.getElementById('bitacora-xp-tecla-diario').textContent = teclaDiario.toUpperCase();
@@ -261,6 +262,7 @@
     const cambioLectura = new MutationObserver(sincronizar);
     cambioLectura.observe(lectura, { attributes: true, attributeFilter: ['open'] });
     cambioLectura.observe(orientacion, { attributes: true, attributeFilter: ['open'] });
+    cambioLectura.observe(bienvenida, { attributes: true, attributeFilter: ['open'] });
     const cambios = new MutationObserver(sincronizar);
     cambios.observe(hud, { attributes: true, attributeFilter: ['data-entrada', 'data-mundo'] });
     sincronizar();
@@ -375,7 +377,7 @@
   }
 
   function juegoBloqueado() {
-    return orientacion.open || lectura.open || contenedor.inert || !vicente;
+    return orientacion.open || lectura.open || bienvenida.open || contenedor.inert || !vicente;
   }
 
   /**

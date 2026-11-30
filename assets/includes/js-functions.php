@@ -150,6 +150,14 @@ function bitacora_xp_cargar_js() {
             (string) filemtime( get_template_directory() . $ruta_controles ),
             true
         );
+        $ruta_bienvenida = '/assets/librerias/js/bitacora-xp-bienvenida.js';
+        wp_enqueue_script(
+            'bitacora-xp-bienvenida',
+            get_template_directory_uri() . $ruta_bienvenida,
+            array( 'bitacora-xp-rest', 'bitacora-xp-gsap', 'bitacora-xp-dompurify', 'bitacora-xp-audio', 'bitacora-xp-controles' ),
+            (string) filemtime( get_template_directory() . $ruta_bienvenida ),
+            true
+        );
         $ruta_escenario = '/assets/librerias/js/bitacora-xp-escenario.js';
         wp_enqueue_script(
             'bitacora-xp-escenario',

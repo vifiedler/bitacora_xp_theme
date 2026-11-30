@@ -11,6 +11,7 @@ $mapas = bitacora_xp_mapas();
 <h1 id="bitacora-xp-mundo" class="screen-reader-text"><?php echo esc_html( $mapas[ $args['mundo'] ]['nombre'] ); ?></h1>
 <div id="bitacora-xp-escenario" class="container-fluid mx-auto p-0 overflow-hidden" tabindex="0" role="region" aria-labelledby="bitacora-xp-mundo" aria-describedby="bitacora-xp-controles" data-mundo="<?php echo esc_attr( $args['mundo'] ); ?>"></div>
 <?php get_template_part( 'template-parts/controles' ); ?>
+<?php get_template_part( 'template-parts/bienvenida' ); ?>
 <dialog id="bitacora-xp-lectura" class="rounded p-3" aria-labelledby="bitacora-xp-titulo">
 	<form id="bitacora-xp-cierre" method="dialog" class="float-end">
 		<button type="button" class="btn-close" aria-label="<?php esc_attr_e( 'Cerrar', 'bitacora_xp_theme' ); ?>"><span class="cierre-narrativo">B · Cerrar</span><span class="cierre-diario">Cerrar</span></button>
