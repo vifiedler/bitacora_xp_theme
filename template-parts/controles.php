@@ -59,12 +59,16 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 	</nav>
 	<section id="bitacora-xp-audio" class="hud-caja p-2 d-none" aria-labelledby="bitacora-xp-titulo-audio">
 		<h2 id="bitacora-xp-titulo-audio"><?php echo esc_html( $textos['titulo_audio'] ); ?></h2>
-		<p><?php echo esc_html( $textos['descripcion_audio'] ); ?></p>
-		<ul class="mb-0">
-			<?php foreach ( array( 'etiqueta_volumen', 'etiqueta_silenciar', 'etiqueta_activar_audio' ) as $campo ) : ?>
-				<li><?php echo esc_html( $textos[ $campo ] ); ?></li>
-			<?php endforeach; ?>
-		</ul>
+		<p class="mb-1"><?php echo esc_html( $textos['descripcion_audio'] ); ?></p>
+		<div class="d-flex justify-content-between align-items-center gap-2">
+			<label for="bitacora-xp-volumen"><?php echo esc_html( $textos['etiqueta_volumen'] ); ?></label>
+			<output for="bitacora-xp-volumen" aria-live="off">40 %</output>
+		</div>
+		<input id="bitacora-xp-volumen" class="w-100" type="range" min="0" max="100" step="1" value="40">
+		<button type="button" id="bitacora-xp-silencio" class="px-2" aria-pressed="false" data-reactivar="<?php echo esc_attr( $textos['etiqueta_activar_audio'] ); ?>">
+			<i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+			<span><?php echo esc_html( $textos['etiqueta_silenciar'] ); ?></span>
+		</button>
 	</section>
 	<p id="bitacora-xp-ubicacion" class="hud-caja m-0" aria-hidden="true"></p>
 	<p id="bitacora-xp-interaccion" class="hud-caja m-0" hidden><kbd>E / Enter</kbd><strong class="marca-tactil">A</strong> Interactuar</p>

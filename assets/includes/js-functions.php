@@ -135,7 +135,7 @@ function bitacora_xp_cargar_js() {
         wp_enqueue_script(
             'bitacora-xp-controles',
             get_template_directory_uri() . $ruta_controles,
-            array(),
+            array( 'bitacora-xp-audio' ),
             (string) filemtime( get_template_directory() . $ruta_controles ),
             true
         );

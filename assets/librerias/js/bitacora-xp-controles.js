@@ -2,6 +2,28 @@
   const boton = document.getElementById('bitacora-xp-alternar-controles');
   if (!boton) return;
   const audio = document.getElementById('bitacora-xp-alternar-audio');
+  const sonido = window.BitacoraXPAudio;
+  const deslizador = document.getElementById('bitacora-xp-volumen');
+  const porcentaje = document.querySelector('output[for="bitacora-xp-volumen"]');
+  const silencio = document.getElementById('bitacora-xp-silencio');
+  const accionSilencio = silencio.querySelector('span');
+  const etiquetaSilenciar = accionSilencio.textContent;
+  function mostrarPreferenciasAudio() {
+    const valor = Math.round(sonido.obtenerVolumen() * 100);
+    const silenciado = sonido.estaSilenciado();
+    deslizador.value = valor;
+    porcentaje.value = valor + ' %';
+    deslizador.setAttribute('aria-valuetext', porcentaje.value);
+    silencio.setAttribute('aria-pressed', String(silenciado));
+    accionSilencio.textContent = silenciado ? silencio.dataset.reactivar : etiquetaSilenciar;
+    const icono = silenciado ? 'bi-volume-mute-fill' : (valor === 0 ? 'bi-volume-off-fill' : 'bi-volume-up-fill');
+    audio.querySelector('i').className = 'bi ' + icono;
+    silencio.querySelector('i').className = 'bi ' + icono;
+  }
+  deslizador.addEventListener('input', () => sonido.volumen(deslizador.valueAsNumber / 100));
+  silencio.addEventListener('click', () => sonido.silenciar(!sonido.estaSilenciado()));
+  window.addEventListener('bitacora:preferencias-audio', mostrarPreferenciasAudio);
+  mostrarPreferenciasAudio();
   const ocultar = boton.textContent;
   const nombreOcultar = boton.getAttribute('aria-label');
   const hud = document.getElementById('bitacora-xp-hud');

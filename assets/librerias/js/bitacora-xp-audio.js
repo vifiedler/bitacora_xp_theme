@@ -3,7 +3,9 @@
 
   let configuracion = null;
   let carga = null;
-  const volumen = 0.4;
+  const clavePreferencias = 'bitacora_xp_audio_v1';
+  let nivel = 0.4;
+  let silenciado = false;
   const duracionFundido = 1500;
   const pistas = new Map();
   let mundoSolicitado = null;
@@ -13,6 +15,41 @@
   let efecto = null;
   let reanudandoContexto = null;
   const gestos = ['pointerdown', 'touchend', 'keydown'];
+
+  try {
+    const preferencias = JSON.parse(global.localStorage.getItem(clavePreferencias));
+    if (Number.isFinite(preferencias?.volumen) && preferencias.volumen >= 0 && preferencias.volumen <= 1) {
+      nivel = preferencias.volumen;
+    }
+    silenciado = preferencias?.silenciado === true;
+  } catch { /* Sin almacenamiento disponible se usan los valores de la sesión. */ }
+  global.Howler?.volume(nivel);
+  global.Howler?.mute(silenciado);
+
+  function guardarPreferencias() {
+    try {
+      global.localStorage.setItem(clavePreferencias, JSON.stringify({ volumen: nivel, silenciado }));
+    } catch { /* El cambio sigue aplicado en memoria. */ }
+    global.dispatchEvent(new Event('bitacora:preferencias-audio'));
+  }
+
+  function volumen(valor) {
+    if (!Number.isFinite(valor)) return;
+    const nuevo = Math.max(0, Math.min(1, valor));
+    if (nuevo === nivel) return;
+    nivel = nuevo;
+    global.Howler?.volume(nivel);
+    guardarPreferencias();
+  }
+
+  function silenciar(estado) {
+    if (typeof estado !== 'boolean' || estado === silenciado) return;
+    silenciado = estado;
+    global.Howler?.mute(estado);
+    // Howler omite actualizar los nodos HTML5 al mover el volumen en silencio.
+    if (!estado) global.Howler?.volume(nivel);
+    guardarPreferencias();
+  }
 
   function iniciar() {
     if (!carga) {
@@ -40,7 +77,7 @@
     if (efecto || !url || !global.Howler?.usingWebAudio || typeof global.Howl !== 'function') return;
     efecto = new global.Howl({
       src: [url], html5: false, autoplay: false, loop: false, preload: false,
-      volume: volumen * 0.75,
+      volume: 0.75,
       onloaderror() { this.unload(); },
     });
     efecto.load();
@@ -48,7 +85,7 @@
 
   function interaccion() {
     const motor = global.Howler;
-    if (!habilitado || !motor || !motor.volume() || motor.masterGain?.gain.value === 0) return;
+    if (!habilitado || silenciado || !nivel || !motor || motor.masterGain?.gain.value === 0) return;
     prepararEfecto();
     if (!motor.ctx || !efecto || efecto.state() !== 'loaded') return;
     if (motor.ctx.state !== 'running') {
@@ -128,13 +165,13 @@
     }
     const anterior = activa;
     activa = siguiente;
-    if (siguiente) fundir(siguiente, volumen);
+    if (siguiente) fundir(siguiente, 1);
     if (anterior) fundir(anterior, 0);
   }
 
   function preparar(url) {
     const sonido = new global.Howl({
-      src: [url], html5: true, loop: true, autoplay: false, preload: false, volume: volumen,
+      src: [url], html5: true, loop: true, autoplay: false, preload: false, volume: 1,
     });
     const pista = { url, sonido, arrancando: false, id: null, finSalida: null };
     pistas.set(url, pista);
@@ -211,5 +248,6 @@
 
   global.BitacoraXPAudio = Object.freeze({
     iniciar, obtenerPista, obtenerEfecto, estaPreparado, cambiarMundo, activar, interaccion,
+    volumen, obtenerVolumen: () => nivel, silenciar, estaSilenciado: () => silenciado,
   });
 })(window);

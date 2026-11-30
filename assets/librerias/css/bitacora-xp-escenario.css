@@ -364,6 +364,9 @@ body {
 .hud-barra > * { display: grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 5px; flex: 1; }
 #bitacora-xp-hud .hud-barra > * + * { border-left: 1px solid #546965; }
 #bitacora-xp-audio { right: var(--margen); top: calc(var(--margen) + 56px); width: min(332px, 96%); z-index: 2; }
+#bitacora-xp-volumen { pointer-events: auto; accent-color: var(--tinta); min-height: 24px; }
+#bitacora-xp-hud #bitacora-xp-silencio { min-height: 44px; border: 2px solid var(--tinta); }
+#bitacora-xp-hud #bitacora-xp-silencio:is(:hover, [aria-pressed="true"]) { background: var(--tinta); color: var(--crema); }
 #bitacora-xp-ubicacion {
 	bottom: var(--margen);
 	left: var(--margen);
@@ -420,7 +423,7 @@ body {
 	#bitacora-xp-controles .row { column-gap: .25rem; }
 	#bitacora-xp-hud .pantalla-completa { min-height: 44px; margin-block: 4px; border: 2px solid var(--tinta); }
 	#bitacora-xp-hud .pantalla-completa:hover { color: var(--crema); }
-	#bitacora-xp-audio { top: 52px; width: min(53%, 19rem); max-height: 45dvh; overflow-y: auto; }
+	#bitacora-xp-audio { top: 52px; width: min(53%, 19rem); max-height: clamp(44px, calc(100cqh - 188px), 45dvh); overflow-y: auto; }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { width: auto; padding: 2px 8px; }
 
 	#bitacora-xp-lectura {
