@@ -141,6 +141,35 @@
     cache.clear();
   }
 
+  function urlAudio(archivo) {
+    if (typeof archivo?.url !== 'string') return null;
+    try {
+      const url = new URL(archivo.url);
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function obtenerConfiguracionAudio() {
+    const url = requestUrl(configured('pagesUrl'), { slug: 'audio-del-juego', _fields: 'id,acf' });
+    const paginas = await fetchJSON(url);
+    const acf = Array.isArray(paginas) && paginas[0]?.acf;
+    if (!acf || typeof acf !== 'object' || Array.isArray(acf)) {
+      cache.delete(url);
+      throw new Error('Bitácora XP: no se obtuvo la configuración de audio-del-juego.');
+    }
+    return {
+      pistas: {
+        'plaza-central': urlAudio(acf.musica_plaza),
+        gachavault: urlAudio(acf.musica_gachavault),
+        sinapsis: urlAudio(acf.musica_sinapsis),
+        'entre-versos': urlAudio(acf.musica_entre_versos),
+      },
+      interaccion: urlAudio(acf.sfx_interaccion),
+    };
+  }
+
   // La API externa dispone de un cliente separado: BitacoraXPDescubrimientos.
   global.BitacoraXPData = Object.freeze({
     obtenerTodosHitos,
@@ -148,6 +177,7 @@
     obtenerHitosMundo,
     obtenerPaginaMundo,
     obtenerNPC,
+    obtenerConfiguracionAudio,
     limpiarCache,
   });
 })(window);

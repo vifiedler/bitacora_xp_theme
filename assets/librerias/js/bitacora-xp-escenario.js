@@ -111,6 +111,7 @@
     const hitos = mapa.layers.find((capa) => capa.name === 'hitos');
     retirarEtiquetas = BitacoraXPEtiquetas.mostrar(escena, hitos?.objects || []);
     escena.input.keyboard.resetKeys();
+    window.BitacoraXPAudio.cambiarMundo(slug);
     return true;
   }
 
@@ -316,6 +317,7 @@
     contenedor.addEventListener('blur', reiniciarTeclas);
     contenedor.addEventListener('keydown', accionar);
     this.events.once('shutdown', () => {
+      window.BitacoraXPAudio.cambiarMundo(null);
       BitacoraXPLectura.cancelar();
       this.scale.off('resize', ubicarDialogo);
       observarEscenario.disconnect();

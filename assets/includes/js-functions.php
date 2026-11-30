@@ -143,7 +143,7 @@ function bitacora_xp_cargar_js() {
         wp_enqueue_script(
             'bitacora-xp-escenario',
             get_template_directory_uri() . $ruta_escenario,
-            array( 'bitacora-xp-phaser', 'bitacora-xp-lectura', 'bitacora-xp-etiquetas' ),
+            array( 'bitacora-xp-phaser', 'bitacora-xp-lectura', 'bitacora-xp-etiquetas', 'bitacora-xp-audio' ),
             (string) filemtime( get_template_directory() . $ruta_escenario ),
             true
         );
@@ -190,6 +190,14 @@ function bitacora_xp_cargar_js() {
             'https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js',
             array(),
             '3.5.0',
+            true
+        );
+        $ruta_audio = '/assets/librerias/js/bitacora-xp-audio.js';
+        wp_enqueue_script(
+            'bitacora-xp-audio',
+            get_template_directory_uri() . $ruta_audio,
+            array( 'bitacora-xp-rest', 'bitacora-xp-howler' ),
+            (string) filemtime( get_template_directory() . $ruta_audio ),
             true
         );
     }
