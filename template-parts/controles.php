@@ -33,49 +33,72 @@ if ( 'J' === strtoupper( trim( $textos['etiqueta_diario'] ) ) ) {
 }
 ?>
 <div id="bitacora-xp-hud" class="position-fixed pe-none z-2" hidden>
-	<aside id="bitacora-xp-panel-controles" class="hud-caja" aria-labelledby="bitacora-xp-titulo-movimiento">
-		<div class="hud-titulo-controles d-flex align-items-center justify-content-between gap-1">
-			<h2 id="bitacora-xp-titulo-movimiento"><?php echo esc_html( $textos['titulo_movimiento'] ); ?></h2>
-			<button type="button" id="bitacora-xp-alternar-controles" aria-controls="bitacora-xp-controles" aria-expanded="true" aria-label="<?php echo esc_attr( $textos['etiqueta_ocultar_controles'] ); ?>"><?php echo esc_html( 'Ocultar controles' === $textos['etiqueta_ocultar_controles'] ? 'Ocultar' : $textos['etiqueta_ocultar_controles'] ); ?></button>
-		</div>
-		<div id="bitacora-xp-controles" class="text-start">
-			<p class="visually-hidden"><?php echo esc_html( $textos['descripcion_movimiento'] ); ?></p>
-			<div data-instrucciones="teclado">
-			<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6 d-flex flex-nowrap text-nowrap align-items-center hud-movimiento"><?php foreach ( array_filter( array_map( 'trim', explode( '/', $textos['etiqueta_movimiento'] ) ) ) as $teclas ) : ?>
-					<kbd><?php if ( 'flechas' === strtolower( $teclas ) ) : ?><span aria-hidden="true">↑↓←→</span><span class="visually-hidden"><?php echo esc_html( $teclas ); ?></span><?php else : ?><?php echo esc_html( $teclas ); ?><?php endif; ?></kbd>
-				<?php endforeach; ?></span> <span class="col">Mover</span></p>
-			<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><kbd><?php echo esc_html( $textos['etiqueta_interactuar'] ); ?></kbd></span> <span class="col">Interactuar</span></p>
-			<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><kbd id="bitacora-xp-tecla-diario"></kbd></span> <span class="col"><?php if ( 'Abrir diario de descubrimiento' === $textos['etiqueta_diario'] ) : ?><span aria-hidden="true">Diario</span><span class="visually-hidden"><?php echo esc_html( $textos['etiqueta_diario'] ); ?></span><?php else : ?><?php echo esc_html( $textos['etiqueta_diario'] ); ?><?php endif; ?></span></p>
-			<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><kbd><?php echo esc_html( $textos['etiqueta_cerrar'] ); ?></kbd></span> <span class="col">Cerrar</span></p>
-			</div>
-			<div data-instrucciones="tactil" hidden>
-				<?php foreach ( array( 'Cruceta' => 'Mover', 'A' => 'Interactuar y avanzar', 'B' => 'Cerrar', 'Diario' => 'Abrir diario' ) as $control => $accion ) : ?>
-					<p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><strong><?php echo esc_html( $control ); ?></strong></span> <span class="col"><?php echo esc_html( $accion ); ?></span></p>
-				<?php endforeach; ?>
-			</div>
-			<button type="button" id="bitacora-xp-alternar-mandos" aria-pressed="false" hidden>Mandos táctiles</button>
-		</div>
-	</aside>
-	<nav class="hud-barra hud-caja d-flex align-items-stretch" aria-label="Navegación del escenario">
-		<a id="bitacora-xp-inicio" href="<?php echo esc_url( bitacora_xp_enlace_mapa( 'plaza-central' ) ); ?>"><i class="bi bi-house-fill" aria-hidden="true"></i> Inicio</a>
-		<button type="button" id="bitacora-xp-abrir-diario" aria-label="Abrir diario de descubrimiento"><i class="bi bi-book" aria-hidden="true"></i> Diario</button>
-		<button type="button" id="bitacora-xp-alternar-audio" aria-expanded="false" aria-controls="bitacora-xp-audio"><i class="bi bi-volume-up-fill" aria-hidden="true"></i> Audio</button>
-		<button type="button" id="bitacora-xp-acerca" aria-haspopup="dialog" aria-controls="bitacora-xp-bienvenida">Acerca de</button>
-		<button type="button" id="bitacora-xp-agradecimientos" aria-haspopup="dialog" aria-controls="bitacora-xp-bienvenida">Agradecimientos</button>
-	</nav>
-	<section id="bitacora-xp-audio" class="hud-caja p-2 d-none" aria-labelledby="bitacora-xp-titulo-audio">
-		<h2 id="bitacora-xp-titulo-audio"><?php echo esc_html( $textos['titulo_audio'] ); ?></h2>
-		<p class="mb-1"><?php echo esc_html( $textos['descripcion_audio'] ); ?></p>
-		<div class="d-flex justify-content-between align-items-center gap-2">
-			<label for="bitacora-xp-volumen"><?php echo esc_html( $textos['etiqueta_volumen'] ); ?></label>
-			<output for="bitacora-xp-volumen" aria-live="off">10 %</output>
-		</div>
-		<input id="bitacora-xp-volumen" class="w-100" type="range" min="0" max="100" step="1" value="30">
-		<button type="button" id="bitacora-xp-silencio" class="px-2" aria-pressed="false" data-reactivar="<?php echo esc_attr( $textos['etiqueta_activar_audio'] ); ?>">
-			<i class="bi bi-volume-up-fill" aria-hidden="true"></i>
-			<span><?php echo esc_html( $textos['etiqueta_silenciar'] ); ?></span>
-		</button>
-	</section>
-	<p id="bitacora-xp-ubicacion" class="hud-caja m-0" aria-hidden="true"></p>
-	<p id="bitacora-xp-interaccion" class="hud-caja m-0" hidden><kbd>E / Enter</kbd><strong class="marca-tactil">A</strong> Interactuar</p>
+    <aside id="bitacora-xp-panel-controles" class="hud-caja" aria-labelledby="bitacora-xp-titulo-movimiento">
+        <div class="hud-titulo-controles d-flex align-items-center justify-content-between gap-1">
+            <h2 id="bitacora-xp-titulo-movimiento"><?php echo esc_html( $textos['titulo_movimiento'] ); ?></h2>
+            <button type="button" id="bitacora-xp-alternar-controles" aria-controls="bitacora-xp-controles"
+                aria-expanded="true"
+                aria-label="<?php echo esc_attr( $textos['etiqueta_ocultar_controles'] ); ?>"><?php echo esc_html( 'Ocultar controles' === $textos['etiqueta_ocultar_controles'] ? 'Ocultar' : $textos['etiqueta_ocultar_controles'] ); ?></button>
+        </div>
+        <div id="bitacora-xp-controles" class="text-start">
+            <p class="visually-hidden"><?php echo esc_html( $textos['descripcion_movimiento'] ); ?></p>
+            <div data-instrucciones="teclado">
+                <p class="row g-0 align-items-center m-0 py-0 lh-sm"><span
+                        class="col-6 d-flex flex-nowrap text-nowrap align-items-center hud-movimiento"><?php foreach ( array_filter( array_map( 'trim', explode( '/', $textos['etiqueta_movimiento'] ) ) ) as $teclas ) : ?>
+                        <kbd><?php if ( 'flechas' === strtolower( $teclas ) ) : ?><span
+                                aria-hidden="true">↑↓←→</span><span
+                                class="visually-hidden"><?php echo esc_html( $teclas ); ?></span><?php else : ?><?php echo esc_html( $teclas ); ?><?php endif; ?></kbd>
+                        <?php endforeach; ?></span> <span class="col">Mover</span></p>
+                <p class="row g-0 align-items-center m-0 py-0 lh-sm"><span
+                        class="col-6"><kbd><?php echo esc_html( $textos['etiqueta_interactuar'] ); ?></kbd></span> <span
+                        class="col">Interactuar</span></p>
+                <p class="row g-0 align-items-center m-0 py-0 lh-sm"><span class="col-6"><kbd
+                            id="bitacora-xp-tecla-diario"></kbd></span> <span
+                        class="col"><?php if ( 'Abrir diario de descubrimiento' === $textos['etiqueta_diario'] ) : ?><span
+                            aria-hidden="true">Diario</span><span
+                            class="visually-hidden"><?php echo esc_html( $textos['etiqueta_diario'] ); ?></span><?php else : ?><?php echo esc_html( $textos['etiqueta_diario'] ); ?><?php endif; ?></span>
+                </p>
+                <p class="row g-0 align-items-center m-0 py-0 lh-sm"><span
+                        class="col-6"><kbd><?php echo esc_html( $textos['etiqueta_cerrar'] ); ?></kbd></span> <span
+                        class="col">Cerrar</span></p>
+            </div>
+            <div data-instrucciones="tactil" hidden>
+                <?php foreach ( array( 'Cruceta' => 'Mover', 'A' => 'Interactuar y avanzar', 'B' => 'Cerrar', 'Diario' => 'Abrir diario' ) as $control => $accion ) : ?>
+                <p class="row g-0 align-items-center m-0 py-0 lh-sm"><span
+                        class="col-6"><strong><?php echo esc_html( $control ); ?></strong></span> <span
+                        class="col"><?php echo esc_html( $accion ); ?></span></p>
+                <?php endforeach; ?>
+            </div>
+            <button type="button" id="bitacora-xp-alternar-mandos" aria-pressed="false" hidden>Mandos táctiles</button>
+        </div>
+    </aside>
+    <nav class="hud-barra hud-caja d-flex align-items-center" aria-label="Navegación del escenario">
+        <a id="bitacora-xp-inicio" class="col-md-4" href="<?php echo esc_url( bitacora_xp_enlace_mapa( 'plaza-central' ) ); ?>"><i
+                class="bi bi-house-fill" aria-hidden="true"></i> Inicio</a>
+        <button type="button" id="bitacora-xp-abrir-diario" class="col-md-4" aria-label="Abrir diario de descubrimiento"><i
+                class="bi bi-book" aria-hidden="true"></i> Diario</button>
+        <button class="col-md-4" type="button" id="bitacora-xp-alternar-audio" aria-expanded="false" aria-controls="bitacora-xp-audio"><i
+                class="bi bi-volume-up-fill" aria-hidden="true"></i> Audio</button>
+        <button class="col-12" type="button" id="bitacora-xp-acerca" aria-haspopup="dialog"
+            aria-controls="bitacora-xp-bienvenida">Acerca de</button>
+        <button class="col-12" type="button" id="bitacora-xp-agradecimientos" aria-haspopup="dialog"
+            aria-controls="bitacora-xp-bienvenida">Agradecimientos</button>
+    </nav>
+    <section id="bitacora-xp-audio" class="hud-caja p-2 d-none" aria-labelledby="bitacora-xp-titulo-audio">
+        <h2 id="bitacora-xp-titulo-audio"><?php echo esc_html( $textos['titulo_audio'] ); ?></h2>
+        <p class="mb-1"><?php echo esc_html( $textos['descripcion_audio'] ); ?></p>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+            <label for="bitacora-xp-volumen"><?php echo esc_html( $textos['etiqueta_volumen'] ); ?></label>
+            <output for="bitacora-xp-volumen" aria-live="off">10 %</output>
+        </div>
+        <input id="bitacora-xp-volumen" class="w-100" type="range" min="0" max="100" step="1" value="30">
+        <button type="button" id="bitacora-xp-silencio" class="px-2" aria-pressed="false"
+            data-reactivar="<?php echo esc_attr( $textos['etiqueta_activar_audio'] ); ?>">
+            <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+            <span><?php echo esc_html( $textos['etiqueta_silenciar'] ); ?></span>
+        </button>
+    </section>
+    <p id="bitacora-xp-ubicacion" class="hud-caja m-0" aria-hidden="true"></p>
+    <p id="bitacora-xp-interaccion" class="hud-caja m-0" hidden><kbd>E / Enter</kbd><strong
+            class="marca-tactil">A</strong> Interactuar</p>
 </div>
