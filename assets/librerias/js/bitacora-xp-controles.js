@@ -1,3 +1,8 @@
+/**
+ * Conecta el HUD renderizado desde los campos SCF con los controles HTML nativos. Se inicia al encontrar su botón.
+ * BitacoraXPAudio proporciona las preferencias y BitacoraXPLectura abre el diario. El modo de entrada se comunica
+ * a Phaser y al lector mediante data-entrada. Todas las funciones de este archivo son privadas.
+ */
 (() => {
   const boton = document.getElementById('bitacora-xp-alternar-controles');
   if (!boton) return;
@@ -8,6 +13,9 @@
   const silencio = document.getElementById('bitacora-xp-silencio');
   const accionSilencio = silencio.querySelector('span');
   const etiquetaSilenciar = accionSilencio.textContent;
+  /**
+   * Refleja el estado maestro del módulo de audio en el slider, el porcentaje y el botón. También atiende cambios posteriores al montaje.
+   */
   function mostrarPreferenciasAudio() {
     const valor = Math.round(sonido.obtenerVolumen() * 100);
     const silenciado = sonido.estaSilenciado();
@@ -57,6 +65,9 @@
       pantallaCompleta.disabled = false;
     }
   });
+  /**
+   * En teléfono vertical abre el aviso nativo. Al girar, reubica el mismo botón de pantalla completa y recupera el foco cuando corresponde.
+   */
   function ajustarOrientacion() {
     const pedirGiro = telefono.matches && vertical.matches;
     const destino = pedirGiro ? orientacion : document.getElementById('bitacora-xp-controles');
@@ -78,6 +89,9 @@
   vertical.addEventListener('change', ajustarOrientacion);
   document.addEventListener('fullscreenchange', ajustarOrientacion);
   ajustarOrientacion();
+  /**
+   * La preferencia guardada de mandos prevalece sobre el puntero detectado. HUD y lector reciben el mismo modo.
+   */
   function actualizarEntrada() {
     const modo = preferencia || (tactil.matches ? 'tactil' : 'teclado');
     hud.dataset.entrada = modo;

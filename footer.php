@@ -1,8 +1,7 @@
 <?php
 /**
- * The template for displaying the footer
- *
- * Contains the closing of the #content div and all content after.
+ * Cierra #page y ejecuta wp_footer(), también en los mundos que cargan scripts al pie.
+ * Fuera de los escenarios delega los widgets y créditos en template-footer.php.
  *
  * @link https://developer.wordpress.org/themes/basics/template-files/#template-partials
  *

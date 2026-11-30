@@ -1,6 +1,8 @@
 <?php
 /**
- * Escenario jugable y lectura de los contenidos de la bitácora.
+ * Estructura HTML compartida por los cuatro módulos de mundo. $args['mundo'] identifica
+ * el mapa inicial de Phaser. El dialog de lectura reúne hitos, libro y cuadro inferior.
+ * El diario clona el elemento template al recibir el catálogo de descubrimientos.
  *
  * @package bitacora_xp_theme
  */

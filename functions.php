@@ -1,6 +1,7 @@
 <?php
 /**
- * bitacora_xp_theme functions and definitions
+ * Punto de entrada del tema. Registra los soportes de WordPress y la barra lateral,
+ * carga las funciones de inc/ e incorpora los registros del juego desde assets/assets.php.
  *
  * @link https://developer.wordpress.org/themes/basics/theme-functions/
  *
@@ -167,7 +168,7 @@ require get_template_directory() . '/inc/template-functions.php';
  */
 require get_template_directory() . '/inc/customizer.php';
 
-/** Recursos modulares de Bitácora XP: Bootstrap y cliente REST nativo. */
+/** Carga los registros de mapas, estilos, scripts, menús y zonas del pie. */
 require_once get_template_directory() . '/assets/assets.php';
 
 /**

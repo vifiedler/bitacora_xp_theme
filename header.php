@@ -1,8 +1,7 @@
 <?php
 /**
- * The header for our theme
- *
- * This is the template that displays all of the <head> section and everything up until <div id="content">
+ * Abre el documento y #page. Normaliza el HTML de wp_head() antes de imprimirlo.
+ * En las páginas ajenas al juego incorpora los menús de escritorio y móvil.
  *
  * @link https://developer.wordpress.org/themes/basics/template-files/#template-partials
  *

@@ -1,6 +1,8 @@
 <?php
 /**
  * Template Name: Entre Versos
+ *
+ * Plantilla de mundo. Envuelve content-page-entre-versos con la cabecera y el pie del tema.
  */
 get_header();
 ?>

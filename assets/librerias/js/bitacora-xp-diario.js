@@ -1,3 +1,8 @@
+/**
+ * BitacoraXPDiario expone leer y registrar al controlador de lectura. Combina el catálogo de la API PHP
+ * con los códigos encontrados en localStorage. La plantilla aporta los cuatro paneles de Bootstrap Tabs
+ * y BitacoraXPAudio reproduce el efecto al desplegar o contraer una tarjeta.
+ */
 (function () {
   'use strict';
 
@@ -19,6 +24,10 @@
     }
   }
 
+  /**
+   * Cuenta los códigos encontrados entre las filas de cada panel. El panel total contiene las filas de los tres mundos,
+   * por lo que el mismo recorrido actualiza sus tarjetas, su contador y su barra.
+   */
   function actualizar() {
     if (!vista) return;
     for (const panel of vista.querySelectorAll('.tab-pane')) {
@@ -49,6 +58,9 @@
     }
   }
 
+  /**
+   * Comprueba el código contra el catálogo recibido antes de guardar. El Set permite volver a leer un hallazgo sin duplicarlo.
+   */
   function registrar(codigo, registros) {
     if (!registros.some(entrada => entrada.codigo === codigo)) return;
     recuperar();
@@ -102,6 +114,10 @@
     return tarjeta;
   }
 
+  /**
+   * Reutiliza el árbol del diario mientras conserve la misma referencia de catálogo. Al abrirlo relee el progreso local.
+   * @returns {Promise<Object>} Título y nodo de contenido que el controlador de lectura inserta en el dialog.
+   */
   async function leer() {
     const { descubrimientos } = await BitacoraXPDescubrimientos.obtenerTodos();
     if (catalogo !== descubrimientos) {

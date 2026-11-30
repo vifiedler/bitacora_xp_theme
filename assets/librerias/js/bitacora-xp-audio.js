@@ -1,3 +1,8 @@
+/**
+ * BitacoraXPAudio recibe de BitacoraXPData las URL del mundo y del efecto de interacción.
+ * Phaser llama a cambiarMundo, los lectores llaman a interaccion y el HUD consulta o cambia
+ * volumen y silencio. Las instancias Howl, los reintentos y los fundidos pertenecen al módulo.
+ */
 (function (global) {
   'use strict';
 
@@ -26,6 +31,9 @@
   global.Howler?.volume(nivel);
   global.Howler?.mute(silenciado);
 
+  /**
+   * Conserva el nivel maestro incluso en silencio y avisa al HUD después de aplicar el cambio en memoria.
+   */
   function guardarPreferencias() {
     try {
       global.localStorage.setItem(clavePreferencias, JSON.stringify({ volumen: nivel, silenciado }));
@@ -51,6 +59,10 @@
     guardarPreferencias();
   }
 
+  /**
+   * Comparte la carga de configuración entre llamadas. Un rechazo libera la promesa para el próximo intento.
+   * @returns {Promise<void>} Se resuelve al guardar las URL de WordPress.
+   */
   function iniciar() {
     if (!carga) {
       carga = global.BitacoraXPData.obtenerConfiguracionAudio().then(datos => {
@@ -83,6 +95,10 @@
     efecto.load();
   }
 
+  /**
+   * Reutiliza un efecto Web Audio al 75 % del nivel maestro. Descarta el gesto si el recurso o el contexto
+   * todavía no están listos y detiene el efecto anterior antes de repetirlo.
+   */
   function interaccion() {
     const motor = global.Howler;
     if (!habilitado || silenciado || !nivel || !motor || motor.masterGain?.gain.value === 0) return;
@@ -116,6 +132,10 @@
     reintentar();
   }
 
+  /**
+   * Mantiene una sola suscripción por gesto mientras se espera el inicio de la pista vigente.
+   * El gesto puede llegar antes de que Howler confirme o rechace la solicitud de reproducción.
+   */
   function escucharGestos(escuchar) {
     if (escuchandoGestos === escuchar) return;
     escuchandoGestos = escuchar;
@@ -132,6 +152,10 @@
     pista.sonido.unload();
   }
 
+  /**
+   * Howler interpola el volumen local durante 1500 ms. El nivel maestro del HUD se aplica por separado.
+   * El callback de salida comprueba que la pista siga saliendo antes de descargarla.
+   */
   function fundir(pista, hasta) {
     const sonido = pista.sonido;
     const desde = sonido.volume();
@@ -167,6 +191,10 @@
     if (anterior) fundir(anterior, 0);
   }
 
+  /**
+   * Carga solo la pista solicitada. load permite pedir play y unlock permite reintentarlo.
+   * play confirma la pista vigente. playerror conserva la voz para otro gesto y loaderror libera el recurso.
+   */
   function preparar(url) {
     escucharGestos(true);
     const sonido = new global.Howl({
@@ -259,6 +287,10 @@
     });
   }
 
+  /**
+   * @param {string|null} mundo Identificador del último mapa abierto, o null al cerrar la escena.
+   * La resolución de REST consulta este valor de nuevo por si el jugador ya cruzó otra salida.
+   */
   function cambiarMundo(mundo) {
     mundoSolicitado = mundo;
     escucharGestos(Boolean(mundo) && activa?.url !== obtenerPista(mundo));

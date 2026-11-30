@@ -1,3 +1,9 @@
+/**
+ * BitacoraXPLectura coordina el dialog compartido. Phaser llama a interactuar y el HUD puede invocar abrirDiario.
+ * Selecciona el cliente de datos por capa, delega el texto progresivo en BitacoraXPDialogo y el libro en BitacoraXPDiario.
+ * Usa DOMPurify para el relato, GSAP para la ventana y su scroll, y Bootstrap Tab para la selección inicial del diario.
+ * cerrar sigue la acción del formulario y cancelar descarta la lectura al salir del mundo.
+ */
 (function () {
   'use strict';
 
@@ -21,6 +27,10 @@
     desplazamiento = null;
   }
 
+  /**
+   * Acumula la rueda sobre un destino limitado al texto y reemplaza el tween de scrollTop en cada impulso.
+   * El teclado y el puntero detienen el tween para devolver el desplazamiento al usuario.
+   */
   function prepararScroll(region) {
     let destino = 0;
     region.addEventListener('wheel', evento => {
@@ -72,6 +82,9 @@
     gsap.set(panel, { clearProps: 'opacity,transform' });
   }
 
+  /**
+   * Invalida las consultas pendientes al incrementar su turno y retira los efectos de la vista anterior.
+   */
   function limpiarLectura() {
     ++consulta;
     contenido.removeEventListener('shown.bs.tab', BitacoraXPAudio.interaccion);
@@ -91,6 +104,10 @@
     if (panel.open) panel.close();
   }
 
+  /**
+   * En un hito, captura la promesa de lectura antes de cerrar. El final de la salida GSAP abre la reflexión
+   * si el turno sigue vigente. Con movimiento reducido se utiliza el mismo final de cierre.
+   */
   function solicitarCierre(evento) {
     if (panel.hasAttribute('data-dialogo')) {
       evento.preventDefault();
@@ -148,6 +165,9 @@
     return nodo;
   }
 
+  /**
+   * Devuelve un fragmento saneado con el marcado de párrafos, énfasis y listas admitido en «¿Qué hice?».
+   */
   function textoWordPress(html) {
     return DOMPurify.sanitize(html, {
       RETURN_DOM_FRAGMENT: true,
@@ -156,6 +176,9 @@
     });
   }
 
+  /**
+   * Abre la ventana mientras se obtienen los datos. Solo inserta la respuesta si el turno aún pertenece a esa apertura.
+   */
   async function mostrar(tituloInicial, tipo, cargar) {
     if (panel.open) return;
     limpiarAnimacion();
@@ -200,6 +223,9 @@
     mostrar('Diario de descubrimientos', 'diario', BitacoraXPDiario.leer);
   }
 
+  /**
+   * Resuelve el nombre del objeto Tiled en el origen de datos de su capa. El descubrimiento se registra al presentar su texto.
+   */
   function interactuar(capa, codigo, mundo) {
     if (panel.open) return;
     if (capa === 'npc' || capa === 'descubrimientos') {

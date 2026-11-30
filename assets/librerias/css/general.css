@@ -1,7 +1,9 @@
+/* Base compartida. Margen de entradas y páginas. */
 .post, .page {
   margin: 0 0 0;
 }
 
+/* Tipografía. Roboto Mono para lectura y Pixelify Sans para títulos. */
 body {
   font: 400 16px/1.5 "Roboto Mono", monospace;
 }

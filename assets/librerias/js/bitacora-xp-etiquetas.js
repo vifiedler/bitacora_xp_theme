@@ -1,3 +1,8 @@
+/**
+ * BitacoraXPEtiquetas.mostrar recibe la escena Phaser y los objetos de la capa hitos. Los nombres de Tiled
+ * se enlazan con los códigos de BitacoraXPData. DOMPurify extrae el texto de sesión y GSAP anima el rótulo
+ * dentro de su ancla HTML para mantener estable la posición en el mapa.
+ */
 (function () {
   'use strict';
 
@@ -48,6 +53,10 @@
     return ancla;
   }
 
+  /**
+   * Sincroniza la lista con el Canvas visible en cada resize. La respuesta REST se descarta si la lista ya fue retirada.
+   * @returns {Function|undefined} Limpieza del listener, tween y lista, o undefined para un mundo sin hitos.
+   */
   function mostrar(escena, objetos) {
     if (!objetos.length) return;
     const canvas = escena.game.canvas;

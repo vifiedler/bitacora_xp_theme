@@ -1,3 +1,9 @@
+/**
+ * Phaser mantiene una escena para los cuatro mundos definidos en BitacoraXPEscenario.
+ * El atributo data-mundo elige el mapa inicial. El escenario entrega las interacciones a
+ * BitacoraXPLectura, las etiquetas a BitacoraXPEtiquetas y el mundo activo a BitacoraXPAudio.
+ * Se inicia al encontrar el contenedor de juego y mantiene privada la instancia de Phaser.
+ */
 (function () {
   'use strict';
 
@@ -37,6 +43,10 @@
     }
   }
 
+  /**
+   * Cada JSON de Tiled indica la imagen de fondo que debe cargarse junto a él.
+   * El inventario puede compartir sprites entre mapas, por eso se deduplican sus rutas.
+   */
   function preload() {
     this.load.on('loaderror', (archivo) => {
       console.error('[Bitácora XP] No se pudo cargar el recurso:', archivo.url);
@@ -59,6 +69,12 @@
     }
   }
 
+  /**
+   * Sustituye los objetos del mundo dentro de la misma escena y coloca a Vicente en el punto de llegada.
+   * @param {string} slug Clave del catálogo de mapas enviado por WordPress.
+   * @param {string} spawn Nombre del punto de llegada en la capa spawns de Tiled.
+   * @returns {boolean} El llamador actualiza el historial solo si pudo abrir el mapa.
+   */
   function mostrarMapa(escena, slug, spawn) {
     const datos = config.mapas[slug];
     const mapa = escena.cache.json.get(slug);
@@ -115,6 +131,10 @@
     return true;
   }
 
+  /**
+   * Cada botón conserva el conjunto de dedos que lo presionan. Así es posible mantener una
+   * dirección mientras otro dedo pulsa A. Al cerrar la escena se retiran también los eventos del Canvas.
+   */
   function crearControlesTactiles(escena) {
     const capa = escena.add.container().setName('controles-tactiles').setDepth(100).setScrollFactor(0);
     const cruceta = escena.add.container();
@@ -269,6 +289,10 @@
     return { limpiar, pulsado: nombre => botones.get(nombre).dedos.size > 0 };
   }
 
+  /**
+   * Monta el mundo inicial, ajusta el HUD al rectángulo visible del Canvas y conecta teclado e historial.
+   * Los cambios de mundo reutilizan estos listeners hasta el evento shutdown de la escena.
+   */
   function create() {
     elementos = this.add.group();
     const entrada = history.state?.bitacoraXP;
@@ -354,6 +378,10 @@
     return orientacion.open || lectura.open || contenedor.inert || !vicente;
   }
 
+  /**
+   * Combina teclado y cruceta en un vector. Normalizarlo conserva la velocidad en diagonal.
+   * El paso se limita tras un frame largo y se resuelven los ejes por separado antes de comprobar la salida.
+   */
   function update(tiempo, delta) {
     const tecladoActivo = document.activeElement === contenedor;
     const tactil = hud.dataset.entrada === 'tactil';
@@ -404,6 +432,9 @@
     interactuarCerca();
   }
 
+  /**
+   * E, Enter y A comparten el mismo destino. La capa decide el tipo de lectura y el nombre de Tiled identifica el registro.
+   */
   function interactuarCerca() {
     if (juegoBloqueado()) return;
     const cercano = interactivoCercano();

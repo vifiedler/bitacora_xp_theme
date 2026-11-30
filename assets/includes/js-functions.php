@@ -7,7 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** Relaciona los nombres de Tiled con los PNG del inventario de este mundo. */
+/**
+ * Lee el inventario CSV una vez por petición PHP para preparar los cuatro mapas.
+ *
+ * @param string $mundo Identificador del mundo.
+ * @return array Rutas de sprite indexadas por el nombre del objeto en Tiled.
+ */
 function bitacora_xp_sprites_del_mundo( $mundo ) {
     static $inventario = null;
     if ( null !== $inventario ) {
@@ -26,6 +31,11 @@ function bitacora_xp_sprites_del_mundo( $mundo ) {
     return $inventario[ $mundo ] ?? array();
 }
 
+/**
+ * En wp_enqueue_scripts publica los clientes de datos y Bootstrap. En las páginas
+ * jugables añade el motor, los lectores y el HUD. WordPress resuelve el orden
+ * por los handles de dependencia y entrega la configuración antes de cada cliente.
+ */
 function bitacora_xp_cargar_js() {
     wp_enqueue_script(
         'bitacora-xp-bootstrap',
@@ -91,7 +101,7 @@ function bitacora_xp_cargar_js() {
             true
         );
 
-        // Cada módulo futuro de la SPA declarará como dependencia el handle de la librería que utilice.
+        // Phaser monta escenarios, sprites y controles. El audio del juego lo gestiona Howler.
         wp_enqueue_script(
             'bitacora-xp-phaser',
             'https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js',
@@ -99,6 +109,7 @@ function bitacora_xp_cargar_js() {
             '4.2.1',
             true
         );
+        // Typed.js escribe por párrafos, GSAP anima las vistas y DOMPurify sanea el HTML recibido.
         $ruta_dialogo = '/assets/librerias/js/bitacora-xp-dialogo.js';
         wp_enqueue_script(
             'bitacora-xp-dialogo',
@@ -192,6 +203,7 @@ function bitacora_xp_cargar_js() {
             '3.5.0',
             true
         );
+        // Howler reproduce la música, los fundidos entre mundos y el efecto de interacción.
         $ruta_audio = '/assets/librerias/js/bitacora-xp-audio.js';
         wp_enqueue_script(
             'bitacora-xp-audio',

@@ -1,8 +1,10 @@
+/* Escenario jugable. El documento contiene el Canvas y las interfaces superpuestas. */
 body {
 	overflow: hidden;
 	overscroll-behavior: none;
 }
 
+/* Aviso de orientación y acceso a pantalla completa. */
 #bitacora-xp-orientacion {
 	box-sizing: border-box;
 	position: fixed;
@@ -26,6 +28,7 @@ body {
 	font: 500 16px/1.5 "Roboto Mono", monospace;
 }
 
+/* Superficie de Phaser, píxeles del Canvas y entrada táctil. */
 #bitacora-xp-escenario {
 	position: fixed;
 	inset: var(--wp-admin--admin-bar--height, 0px) 0 auto;
@@ -47,6 +50,7 @@ body {
 #bitacora-xp-escenario[data-mundo="sinapsis"] { background-color: #272b3d; }
 #bitacora-xp-escenario[data-mundo="entre-versos"] { background-color: #d6d3be; }
 
+/* Lectura compartida. El atributo de modo delimita los estilos de la vista activa. */
 #bitacora-xp-lectura {
 	font: 400 16px/1.5 "Roboto Mono", monospace;
 	width: min(36rem, 92vw);
@@ -59,6 +63,7 @@ body {
 #bitacora-xp-lectura h3 { font-size: 24px; }
 #bitacora-xp-lectura small { font-size: 16px; }
 
+/* Cuadro inferior de reflexiones, personajes y descubrimientos. */
 #bitacora-xp-lectura[data-dialogo] {
 	--ancho-mapa: var(--bitacora-ancho-canvas, 100vw);
 	--base-dialogo: calc(var(--bitacora-bajo-canvas, 0px) + var(--ancho-mapa) / 45);
@@ -122,6 +127,7 @@ body {
 }
 #bitacora-xp-lectura[data-dialogo] :focus-visible { outline: 3px solid #356878; outline-offset: 2px; }
 
+/* Ventana «¿Qué hice?» y región narrativa desplazable. */
 #bitacora-xp-lectura[data-hito] {
 	position: fixed;
 	inset: var(--wp-admin--admin-bar--height, 0px) 0 0;
@@ -185,6 +191,7 @@ body {
 	display: none;
 }
 
+/* Controles HTML de lectura. El modo de entrada alterna las indicaciones de teclado y A/B. */
 #bitacora-xp-lectura :is(.marca-tactil, .cierre-diario, .cierre-narrativo),
 #bitacora-xp-hud .marca-tactil,
 #bitacora-xp-hud[data-entrada="tactil"] #bitacora-xp-interaccion kbd {
@@ -237,6 +244,7 @@ body {
 	white-space: pre-wrap;
 }
 
+/* Etiquetas de hitos. El ancla recibe la posición y el rótulo interior la animación. */
 .hito-ancla { width: min(116px, 11.8%); }
 .hitos-solo-fecha .hito-ancla { width: min(60px, 11.8%); }
 .hitos-solo-fecha .etiqueta-hito-titulo { display: none; }
@@ -274,6 +282,7 @@ body {
 	.etiqueta-hito-titulo { line-height: 1; }
 }
 
+/* HUD alineado al Canvas. Controles, navegación, audio y aviso de proximidad. */
 #bitacora-xp-hud {
 	--seguro-izquierda: env(safe-area-inset-left, 0px);
 	--seguro-derecha: env(safe-area-inset-right, 0px);
@@ -387,6 +396,7 @@ body {
 }
 #bitacora-xp-interaccion kbd { color: #182f38; background: #f4c65f; border: 0; }
 
+/* HUD compacto según el ancho disponible del Canvas. */
 @container (max-width: 720px) {
 	.hud-barra { left: var(--margen); width: calc(100% - 2 * var(--margen)); min-height: 38px; }
 	#bitacora-xp-panel-controles { top: calc(var(--margen) + 42px); z-index: 1; }
@@ -401,6 +411,7 @@ body {
 	#bitacora-xp-hud #bitacora-xp-ubicacion { top: calc(100% + 4px); bottom: auto; }
 }
 
+/* Teléfono horizontal. Zonas seguras y espacio para cruceta, botones y lectura. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
 	#bitacora-xp-escenario {
 		--superior: max(env(safe-area-inset-top, 0px), var(--wp-admin--admin-bar--height, 0px));

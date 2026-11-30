@@ -1,7 +1,7 @@
 /**
- * Capa de acceso a contenido público WordPress para Bitácora XP.
- * No contiene HUD, mapas, colisiones, lógica de desbloqueos ni HTML de modales.
- * Los campos SCF deben estar habilitados en "Show in REST API".
+ * BitacoraXPData consulta con fetch las rutas públicas de BitacoraXPConfig.
+ * Expone hitos, páginas de mundo, NPC y configuración de audio a los módulos del juego.
+ * Los campos SCF deben estar habilitados en "Show in REST API". Las vistas sanean el HTML al presentarlo.
  */
 (function (global) {
   'use strict';
@@ -27,6 +27,7 @@
     return url.toString();
   }
 
+  /** Guarda la promesa por URL completa para que la precarga y las vistas compartan incluso una petición en curso. */
   async function fetchJSON(url) {
     if (cache.has(url)) {
       return cache.get(url);
@@ -61,6 +62,7 @@
     return item && item.acf && typeof item.acf === 'object' ? item.acf : {};
   }
 
+  /** Traduce slug, extracto y campos SCF al formato que usan las etiquetas y la lectura, con una fecha común. */
   function normalizarHito(item) {
     const acf = acfOf(item);
     return {
@@ -84,8 +86,7 @@
     return mundo;
   }
 
-  // Carga las 14 entradas con una sola solicitud HTTP a WordPress.
-  // Se usa para verificar el flujo CMS en Network y precargar el diario.
+  // La precarga, las etiquetas y la lectura de hitos comparten la consulta de entradas.
   async function obtenerTodosHitos() {
     const rows = await fetchJSON(requestUrl(configured('postsUrl'), { per_page: 100 }));
     return rows.map(normalizarHito).sort((a, b) => a.codigo.localeCompare(b.codigo));
@@ -151,6 +152,7 @@
     }
   }
 
+  /** Lee los cinco archivos desde una página. Una URL ausente o inválida deja solo ese recurso en null. */
   async function obtenerConfiguracionAudio() {
     const url = requestUrl(configured('pagesUrl'), { slug: 'audio-del-juego', _fields: 'id,acf' });
     const paginas = await fetchJSON(url);

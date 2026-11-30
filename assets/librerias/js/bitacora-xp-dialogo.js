@@ -1,3 +1,8 @@
+/**
+ * BitacoraXPDialogo controla el cuadro inferior compartido por reflexiones, NPC y descubrimientos.
+ * Lectura le entrega texto o una función de carga y utiliza abrir, avanzar, cerrar, cancelar y estado.
+ * DOMPurify prepara los párrafos HTML, Typed.js escribe el texto y GSAP anima el cuadro y sus transiciones.
+ */
 (function () {
   'use strict';
 
@@ -25,6 +30,9 @@
   let observador;
   let eventos;
 
+  /**
+   * Acepta texto plano o párrafos HTML de WordPress. Conserva los límites de párrafo al extraer el texto.
+   */
   function separarParrafos(cadena) {
     const fuente = cadena.replace(/\r\n?/g, '\n');
     if (!/^\s*(?:<!--[\s\S]*?-->\s*)*<(?:p|div|br)\b/i.test(fuente)) {
@@ -41,6 +49,9 @@
     return fragmento.textContent.split('\u2029').map(p => p.trim()).filter(Boolean);
   }
 
+  /**
+   * Desconecta el observador antes de destruir Typed para que una escritura anterior deje de actualizar el párrafo visible.
+   */
   function detenerEscritura() {
     observador?.disconnect();
     observador = null;
@@ -82,6 +93,10 @@
     });
   }
 
+  /**
+   * Punto común del cierre y la cancelación inmediata. Libera la sesión de eventos, la escritura y la animación,
+   * restaura el foco del escenario y publica bitacora:dialogo-cerrado.
+   */
   function finalizar() {
     if (estado === 'closed') return;
     eventos.abort();
@@ -122,6 +137,10 @@
     });
   }
 
+  /**
+   * Acción compartida por E, Enter y el botón HTML. En typing completa el párrafo y consume la pulsación.
+   * En waiting cambia de párrafo o cierra. Durante opening y closing se ignora el avance.
+   */
   function avanzar() {
     if (estado === 'typing') {
       window.BitacoraXPAudio.interaccion();
@@ -173,6 +192,12 @@
     }
   }
 
+  /**
+   * Abre una sesión y bloquea el escenario durante la lectura.
+   * @param {string} hablante Nombre inicial que identifica al personaje o a la reflexión.
+   * @param {string|Function} fuente Texto o función asíncrona que entrega hablante, texto y un alPresentar opcional.
+   * @returns {boolean} Indica si el controlador aceptó la apertura.
+   */
   function abrir(hablante, fuente, tituloLectura = '') {
     if (estado !== 'closed' || panel.open) return false;
     const partes = typeof fuente === 'string' ? separarParrafos(fuente) : [];
@@ -206,6 +231,9 @@
     return true;
   }
 
+  /**
+   * Comprueba la señal de la sesión después de esperar los datos. Si ya se cerró, la respuesta tardía pierde su destino.
+   */
   async function cargar(hablante, obtener, sesion) {
     texto.textContent = anuncio.textContent = 'Cargando…';
     try {

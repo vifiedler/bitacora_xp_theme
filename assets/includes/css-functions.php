@@ -6,6 +6,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Registra Bootstrap, iconos y fuentes en wp_enqueue_scripts. general.css depende
+ * de la base del tema. En los mundos se añade escenario.css y después la hoja del diario.
+ */
 function bitacora_xp_cargar_css()
 {
     $uri = get_template_directory_uri();
