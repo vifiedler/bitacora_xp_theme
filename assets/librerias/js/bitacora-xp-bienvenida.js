@@ -1,4 +1,4 @@
-/** Presenta la página Recursos al entrar por primera vez y desde «Acerca de». */
+/** Recursos se presenta en la primera visita. Agradecimientos solo se solicita desde el HUD. */
 (() => {
   const ventana = document.getElementById('bitacora-xp-bienvenida');
   if (!ventana) return;
@@ -6,6 +6,7 @@
   const contenido = ventana.querySelector('.bienvenida-recursos');
   const comenzar = ventana.querySelector('button');
   const acerca = document.getElementById('bitacora-xp-acerca');
+  const agradecimientos = document.getElementById('bitacora-xp-agradecimientos');
   const escenario = document.getElementById('bitacora-xp-escenario');
   const hud = document.getElementById('bitacora-xp-hud');
   const lectura = document.getElementById('bitacora-xp-lectura');
@@ -15,7 +16,8 @@
   const gsap = window.gsap;
   let vista = false;
   try { vista = localStorage.getItem(clave) !== null; } catch { /* Solo durante esta visita. */ }
-  let solicitada = false;
+  let paginaSolicitada = null;
+  let turno = 0;
   let preparada = false;
   let cerrando = false;
   let animacion;
@@ -28,7 +30,7 @@
   }
 
   function presentar() {
-    if (!solicitada || !preparada || hud.hidden || ventana.open || lectura.open || orientacion.open) return;
+    if (!paginaSolicitada || !preparada || hud.hidden || ventana.open || lectura.open || orientacion.open) return;
     ventana.showModal();
     if (!gsap || reducido.matches) return;
     animacion = gsap.timeline()
@@ -38,25 +40,41 @@
       .fromTo([titulo, contenido], { opacity: 0.65, y: 3 }, {
         opacity: 1, y: 0, duration: 0.25, stagger: 0.05, clearProps: 'transform,opacity',
       }, 0.12);
+    if (paginaSolicitada === 'agradecimientos') {
+      animacion.fromTo(ventana, { '--opacidad-fondo': 0 }, {
+        '--opacidad-fondo': 0.4, duration: 0.4, ease: 'power2.out',
+      }, 0);
+    }
   }
 
-  async function solicitar(destinoFoco) {
-    if (solicitada) return;
-    solicitada = true;
+  async function solicitar(destinoFoco, slug = 'recursos') {
+    if (ventana.open || paginaSolicitada === slug) return;
+    paginaSolicitada = slug;
+    preparada = false;
     retorno = destinoFoco;
-    acerca.setAttribute('aria-busy', 'true');
+    const epilogo = slug === 'agradecimientos';
+    const botonHUD = epilogo ? agradecimientos : acerca;
+    const solicitud = ++turno;
+    (epilogo ? acerca : agradecimientos).removeAttribute('aria-busy');
+    const tituloRespaldo = epilogo ? 'Agradecimientos' : 'Bitácora XP';
+    botonHUD.setAttribute('aria-busy', 'true');
     try {
-      const pagina = await window.BitacoraXPData.obtenerRecursos();
+      const pagina = await (epilogo ? window.BitacoraXPData.obtenerAgradecimientos() : window.BitacoraXPData.obtenerRecursos());
+      if (solicitud !== turno) return;
       const opciones = { RETURN_DOM_FRAGMENT: true, USE_PROFILES: { html: true } };
       const nombre = window.DOMPurify.sanitize(pagina.title?.rendered || '', opciones);
-      titulo.textContent = nombre.textContent.trim() || 'Bitácora XP';
+      titulo.textContent = nombre.textContent.trim() || tituloRespaldo;
       contenido.replaceChildren(window.DOMPurify.sanitize(pagina.content.rendered, opciones));
     } catch {
-      titulo.textContent = 'Bitácora XP';
-      contenido.textContent = 'No se pudieron cargar los recursos. Puedes comenzar la aventura.';
+      if (solicitud !== turno) return;
+      titulo.textContent = tituloRespaldo;
+      contenido.textContent = epilogo ? 'No se pudieron cargar los agradecimientos.' : 'No se pudieron cargar los recursos. Puedes comenzar la aventura.';
+    } finally {
+      if (solicitud === turno) botonHUD.removeAttribute('aria-busy');
     }
+    ventana.dataset.pagina = slug;
+    comenzar.textContent = epilogo ? 'Cerrar' : 'Comenzar aventura';
     contenido.scrollTop = 0;
-    acerca.removeAttribute('aria-busy');
     preparada = true;
     presentar();
   }
@@ -66,20 +84,25 @@
     cerrando = true;
     detenerScroll();
     animacion?.kill();
+    const epilogo = paginaSolicitada === 'agradecimientos';
     function finalizar() {
-      solicitada = false;
+      paginaSolicitada = null;
       preparada = false;
       ventana.close();
+      ventana.style.removeProperty('--opacidad-fondo');
       gsap?.set([ventana, titulo, contenido], { clearProps: 'transform,opacity' });
-      if (!vista) {
+      if (!epilogo && !vista) {
         vista = true;
         try { localStorage.setItem(clave, '1'); } catch { /* Conserva la decisión en memoria. */ }
       }
       cerrando = false;
       retorno.focus({ preventScroll: true });
+      // Si el usuario eligió el epílogo mientras cargaba la primera bienvenida, esta sigue pendiente.
+      if (epilogo && !vista) solicitar(escenario);
     }
     if (!gsap || reducido.matches) return finalizar();
     animacion = gsap.to(ventana, {
+      ...(epilogo && { '--opacidad-fondo': 0 }),
       y: 8, opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: finalizar,
       clearProps: 'transform,opacity',
     });
@@ -87,7 +110,7 @@
 
   comenzar.addEventListener('click', () => {
     if (cerrando) return;
-    window.BitacoraXPAudio?.activar();
+    if (paginaSolicitada === 'recursos') window.BitacoraXPAudio?.activar();
     cerrar();
   });
   ventana.addEventListener('cancel', evento => {
@@ -95,6 +118,7 @@
     cerrar();
   });
   acerca.addEventListener('click', () => solicitar(acerca));
+  agradecimientos.addEventListener('click', () => solicitar(agradecimientos, 'agradecimientos'));
 
   // El aviso de giro tiene prioridad. Al volver a horizontal se retoma la misma lectura.
   orientacion.addEventListener('bitacora:pedir-giro', () => {
@@ -116,7 +140,7 @@
         evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
     if (!enlace.hash || enlace.origin !== location.origin) return;
     if (!enlace.getAttribute('href').startsWith('#') && enlace.pathname !== location.pathname &&
-        !enlace.pathname.replace(/\/$/, '').endsWith('/recursos')) return;
+        !enlace.pathname.replace(/\/$/, '').endsWith('/' + paginaSolicitada)) return;
     let id;
     try { id = decodeURIComponent(enlace.hash.slice(1)); } catch { return; }
     const destino = contenido.querySelector('#' + CSS.escape(id));

@@ -142,13 +142,13 @@
     cache.clear();
   }
 
-  async function obtenerRecursos() {
-    const url = requestUrl(configured('pagesUrl'), { slug: 'recursos', _fields: 'id,title,content' });
+  async function obtenerPaginaEditorial(slug) {
+    const url = requestUrl(configured('pagesUrl'), { slug, _fields: 'id,title,content' });
     const paginas = await fetchJSON(url);
     const pagina = paginas?.[0];
     if (!pagina?.content?.rendered?.trim()) {
       cache.delete(url);
-      throw new Error('La página Recursos no tiene contenido disponible.');
+      throw new Error(`La página ${slug} no tiene contenido disponible.`);
     }
     return pagina;
   }
@@ -189,7 +189,8 @@
     obtenerHito,
     obtenerHitosMundo,
     obtenerPaginaMundo,
-    obtenerRecursos,
+    obtenerRecursos: () => obtenerPaginaEditorial('recursos'),
+    obtenerAgradecimientos: () => obtenerPaginaEditorial('agradecimientos'),
     obtenerNPC,
     obtenerConfiguracionAudio,
     limpiarCache,

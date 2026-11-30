@@ -367,7 +367,7 @@ body {
 .hud-barra {
 	top: var(--margen);
 	right: var(--margen);
-	width: min(332px, 96%);
+	width: min(32rem, 54%);
 	min-height: 52px;
 }
 .hud-barra > * { display: grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 5px; flex: 1; }
@@ -403,6 +403,11 @@ body {
 	#bitacora-xp-audio { top: calc(var(--margen) + 42px); }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { width: auto; font-size: 16px; line-height: 24px; padding-block: 2px; }
 }
+@container (max-width: 510px) {
+	.hud-barra { flex-wrap: wrap; }
+	.hud-barra > #bitacora-xp-agradecimientos { flex-basis: 100%; }
+	#bitacora-xp-panel-controles, #bitacora-xp-audio { top: calc(var(--margen) + 5rem); }
+}
 @media (max-aspect-ratio: 1/1) and (max-width: 720px) {
 	/* Aprovecha las bandas de Phaser sin tapar el mapa en vertical. */
 	.hud-barra { top: auto; bottom: calc(100% + 4px); }
@@ -425,7 +430,10 @@ body {
 		right: var(--margen);
 		width: min(53%, 19rem);
 		min-height: 44px;
+		flex-wrap: wrap;
 	}
+	.hud-barra > #bitacora-xp-agradecimientos { flex-basis: 100%; }
+	#bitacora-xp-hud .hud-barra > * { min-height: 44px; }
 	#bitacora-xp-panel-controles { top: var(--margen); width: max-content; max-width: 45%; }
 	#bitacora-xp-hud .hud-titulo-controles { flex-wrap: wrap; padding: 0 6px; }
 	#bitacora-xp-hud .hud-titulo-controles h2 { font-size: 20px; line-height: 24px; }
@@ -434,7 +442,7 @@ body {
 	#bitacora-xp-controles .row { column-gap: .25rem; }
 	#bitacora-xp-hud .pantalla-completa { min-height: 44px; margin-block: 4px; border: 2px solid var(--tinta); }
 	#bitacora-xp-hud .pantalla-completa:hover { color: var(--crema); }
-	#bitacora-xp-audio { top: 52px; width: min(53%, 19rem); max-height: clamp(44px, calc(100cqh - 188px), 45dvh); overflow-y: auto; }
+	#bitacora-xp-audio { top: 102px; width: min(53%, 19rem); max-height: clamp(44px, calc(100cqh - 238px), 45dvh); overflow-y: auto; }
 	#bitacora-xp-hud #bitacora-xp-ubicacion { width: auto; padding: 2px 8px; }
 
 	#bitacora-xp-lectura {

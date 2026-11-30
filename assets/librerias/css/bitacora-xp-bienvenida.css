@@ -1,4 +1,4 @@
-/* Ventana de Recursos. Solo la zona de lectura se desplaza. */
+/* Recursos y Agradecimientos comparten el marco y el área de lectura. */
 #bitacora-xp-bienvenida {
 	--tinta: #182f38;
 	--papel: #fff8e2;
@@ -24,6 +24,18 @@
 	grid-template-rows: auto minmax(0, 1fr) auto;
 }
 #bitacora-xp-bienvenida::backdrop { background: rgb(16 32 38 / 32%); }
+#bitacora-xp-bienvenida[data-pagina="agradecimientos"] { --opacidad-fondo: 0.4; }
+#bitacora-xp-bienvenida[data-pagina="agradecimientos"]::backdrop {
+	background: rgb(0 0 0 / var(--opacidad-fondo, 0.4));
+}
+#bitacora-xp-bienvenida[data-pagina="agradecimientos"] .bienvenida-recursos > * {
+	max-inline-size: 65ch;
+	margin-inline: auto;
+}
+#bitacora-xp-bienvenida[data-pagina="agradecimientos"] .bienvenida-recursos p {
+	margin-block-end: 1.25em;
+	line-height: 1.65;
+}
 #bitacora-xp-bienvenida > header, #bitacora-xp-bienvenida > footer .btn {
 	background: var(--tinta);
 	color: var(--papel);
