@@ -7,8 +7,10 @@
   const duracionFundido = 1500;
   const pistas = new Map();
   let mundoSolicitado = null;
-  let habilitado = false;
+  let habilitado = true;
   let activa = null;
+  let pistaBloqueada = null;
+  const gestos = ['pointerdown', 'touchend', 'keydown'];
 
   function iniciar() {
     if (!carga) {
@@ -35,8 +37,31 @@
     return configuracion !== null;
   }
 
+  function reintentar() {
+    if (pistaBloqueada && pistaBloqueada.url === obtenerPista(mundoSolicitado)) reproducir(pistaBloqueada);
+  }
+
+  function alGesto(evento) {
+    if (!evento.isTrusted || evento.repeat) return;
+    if (evento.target.closest?.('#bitacora-xp-escenario, #bitacora-xp-hud, #bitacora-xp-lectura, #bitacora-xp-orientacion')) reintentar();
+  }
+
+  function esperarDesbloqueo(pista) {
+    if (pistaBloqueada === pista) return;
+    if (pistaBloqueada) {
+      pistaBloqueada.sonido.off('unlock', reintentar);
+      for (const gesto of gestos) document.removeEventListener(gesto, alGesto, true);
+    }
+    pistaBloqueada = pista;
+    if (pista) {
+      pista.sonido.on('unlock', reintentar);
+      for (const gesto of gestos) document.addEventListener(gesto, alGesto, { capture: true, passive: true });
+    }
+  }
+
   function liberar(pista) {
     if (pistas.get(pista.url) !== pista) return;
+    if (pistaBloqueada === pista) esperarDesbloqueo(null);
     pistas.delete(pista.url);
     pista.sonido.off();
     pista.sonido.unload();
@@ -81,14 +106,15 @@
     const sonido = new global.Howl({
       src: [url], html5: true, loop: true, autoplay: false, preload: false, volume: volumen,
     });
-    const pista = { url, sonido, arrancando: false, finSalida: null };
+    const pista = { url, sonido, arrancando: false, id: null, finSalida: null };
     pistas.set(url, pista);
     sonido.once('load', () => {
       if (pistas.get(url) === pista && url === obtenerPista(mundoSolicitado)) sincronizar();
     });
-    sonido.on('play', () => {
-      if (!pista.arrancando || pistas.get(url) !== pista) return;
+    sonido.on('play', id => {
+      if (id !== pista.id || !pista.arrancando || pistas.get(url) !== pista) return;
       pista.arrancando = false;
+      if (pistaBloqueada === pista) esperarDesbloqueo(null);
       if (habilitado && url === obtenerPista(mundoSolicitado)) hacerTransicion(pista);
       else liberar(pista);
     });
@@ -98,22 +124,25 @@
       liberar(pista);
       if (url === obtenerPista(mundoSolicitado)) hacerTransicion(null);
     });
-    sonido.on('playerror', () => {
-      if (pistas.get(url) !== pista) return;
+    sonido.on('playerror', id => {
+      if (id !== pista.id || pistas.get(url) !== pista) return;
       if (activa === pista) activa = null;
       pista.arrancando = false;
       if (url !== obtenerPista(mundoSolicitado)) {
         liberar(pista);
         return;
       }
-      // Conservar el audio cargado para reintentar desde el próximo gesto del HUD.
-      habilitado = false;
-      activa = null;
-      for (const otra of pistas.values()) {
-        if (otra !== pista && !otra.arrancando) liberar(otra);
-      }
+      hacerTransicion(null);
+      if (habilitado) esperarDesbloqueo(pista);
     });
     sonido.load();
+  }
+
+  function reproducir(pista) {
+    if (!habilitado || pista.arrancando) return;
+    pista.arrancando = true;
+    pista.sonido.volume(0);
+    pista.id = pista.sonido.play();
   }
 
   function sincronizar() {
@@ -124,11 +153,9 @@
     if (!url) return hacerTransicion(null);
     const pista = pistas.get(url);
     if (!pista) return preparar(url);
-    if (!habilitado || pista === activa || pista.arrancando || pista.sonido.state() !== 'loaded') return;
+    if (!habilitado || pista === activa || pista === pistaBloqueada || pista.sonido.state() !== 'loaded') return;
     if (pista.finSalida) return hacerTransicion(pista);
-    pista.arrancando = true;
-    pista.sonido.volume(0);
-    pista.sonido.play();
+    reproducir(pista);
   }
 
   function actualizarMusica() {
@@ -140,12 +167,14 @@
 
   function cambiarMundo(mundo) {
     mundoSolicitado = mundo;
+    if (pistaBloqueada && pistaBloqueada.url !== obtenerPista(mundo)) esperarDesbloqueo(null);
     actualizarMusica();
   }
 
   function activar() {
     habilitado = true;
-    actualizarMusica();
+    if (pistaBloqueada) reintentar();
+    else actualizarMusica();
   }
 
   global.BitacoraXPAudio = Object.freeze({
