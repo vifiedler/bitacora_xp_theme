@@ -30,7 +30,7 @@
     return url.toString();
   }
 
-  /** Comparte la promesa por URL y comprueba el contrato de la API antes de entregar el catálogo a los lectores. */
+  /** Comparte la promesa por URL y comprueba el contrato de la API antes de entregar el catálogo a los lectores. AL FIN */
   async function solicitar(parametros = {}) {
     const url = urlConsulta(parametros);
     if (cache.has(url)) return cache.get(url);
