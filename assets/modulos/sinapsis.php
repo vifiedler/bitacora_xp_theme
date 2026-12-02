@@ -1,3 +1,3 @@
 <?php
-/** Entrega el identificador sinapsis a la plantilla de escenario compartida. */
+/** Escenario jugable de SINAPSIS. */
 get_template_part( 'template-parts/escenario', null, array( 'mundo' => 'sinapsis' ) );

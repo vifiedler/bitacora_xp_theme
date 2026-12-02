@@ -1,4 +1,3 @@
-/* Navegación de la cabecera. El icono del walker indica la apertura de los submenús Bootstrap. */
 #masthead .navbar .dropdown-toggle::after {
     display: none;
 }

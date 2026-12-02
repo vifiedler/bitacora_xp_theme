@@ -1,8 +1,6 @@
 <?php
 /**
  * Template Name: SINAPSIS
- *
- * Plantilla de mundo. Envuelve content-page-sinapsis con la cabecera y el pie del tema.
  */
 get_header();
 ?>

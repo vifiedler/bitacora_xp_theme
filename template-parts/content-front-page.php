@@ -1,3 +1,3 @@
 <?php
-/** Conecta la plantilla de Plaza Central con su módulo en assets/modulos/. */
+/** Contenido de Plaza Central. */
 get_template_part( 'assets/modulos/plaza-central' );

@@ -1,3 +1,3 @@
 <?php
-/** Entrega el identificador entre-versos a la plantilla de escenario compartida. */
+/** Escenario jugable de Entre Versos. */
 get_template_part( 'template-parts/escenario', null, array( 'mundo' => 'entre-versos' ) );

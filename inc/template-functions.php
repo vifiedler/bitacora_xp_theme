@@ -1,6 +1,6 @@
 <?php
 /**
- * Integra las clases de body, el enlace de pingback y la normalización HTML5 de cabecera y búsqueda.
+ * Functions which enhance the theme by hooking into WordPress
  *
  * @package bitacora_xp_theme
  */

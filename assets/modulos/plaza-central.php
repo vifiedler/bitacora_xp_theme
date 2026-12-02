@@ -1,3 +1,3 @@
 <?php
-/** Entrega el identificador plaza-central a la plantilla de escenario compartida. */
+/** Escenario jugable de Plaza Central. */
 get_template_part( 'template-parts/escenario', null, array( 'mundo' => 'plaza-central' ) );

@@ -1,6 +1,8 @@
 /**
- * Precarga los catálogos narrativos con BitacoraXPData y BitacoraXPDescubrimientos al entrar en una página jugable.
- * BitacoraXPCargaInicial expone iniciar() y estado. Phaser carga los archivos de Tiled por su cuenta.
+ * Carga inicial de los mapas mediante dos HTTP GET independientes y en paralelo.
+ * Petición 1: WordPress REST (/wp-json/wp/v2/posts)
+ * Petición 2: API PHP (/api-bitacora/lista_descubrimientos.php)
+ * No dibuja la interfaz del juego ni altera la página.
  */
 (function (global) {
   'use strict';
@@ -8,14 +10,10 @@
   let promesa = null;
   let estado = null;
 
-  /**
-   * @returns {Promise<Object>} Resultado compartido con hitos, descubrimientos y errores por origen.
-   * allSettled permite conservar el catálogo disponible aunque falle el otro servidor.
-   */
   function iniciar() {
     if (promesa) return promesa;
 
-    // Las dos solicitudes pueden avanzar en paralelo.
+    // Iniciar ambas solicitudes ANTES de esperar cualquiera de sus respuestas.
     const cms = global.BitacoraXPData.obtenerTodosHitos();
     const extras = global.BitacoraXPDescubrimientos.obtenerTodos();
 

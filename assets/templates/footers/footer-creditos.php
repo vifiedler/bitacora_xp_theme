@@ -1,6 +1,3 @@
-<?php
-/** Créditos del pie con el año localizado y el nombre del sitio. */
-?>
 <div class="row credits pt-3">
             <div class="col-xl-8 text-center text-xl-start mb-3 mb-xl-0">
                 <!--
