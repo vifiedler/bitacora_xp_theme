@@ -4,7 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** @return array Catálogo por identificador de mundo con nombre, archivo TMJ y punto de llegada inicial. */
 function bitacora_xp_mapas() {
     return array(
         'plaza-central' => array( 'nombre' => 'Plaza Central', 'archivo' => 'PlazaCentral.tmj', 'spawn' => 'spawn_plaza_inicio' ),
@@ -14,7 +13,6 @@ function bitacora_xp_mapas() {
     );
 }
 
-/** @return string Identificador según la portada, plantilla o slug. Devuelve una cadena vacía fuera del juego. */
 function bitacora_xp_mundo_actual() {
     if ( is_front_page() ) {
         return 'plaza-central';
@@ -34,12 +32,7 @@ function bitacora_xp_mundo_actual() {
     return '';
 }
 
-/**
- * Prioriza page-{mundo}.php en el filtro page_template_hierarchy, también para los slugs mundo-*.
- *
- * @param string[] $plantillas Candidatas de WordPress en orden de búsqueda.
- * @return string[] Jerarquía que se utilizará para resolver la página.
- */
+// Las páginas mundo-* que contienen los diálogos SCF usan las mismas plantillas.
 function bitacora_xp_plantilla_mundo( $plantillas ) {
     $mundo = bitacora_xp_mundo_actual();
     if ( $mundo && 'plaza-central' !== $mundo ) {
@@ -49,12 +42,6 @@ function bitacora_xp_plantilla_mundo( $plantillas ) {
 }
 add_filter( 'page_template_hierarchy', 'bitacora_xp_plantilla_mundo' );
 
-/**
- * Busca la página publicada del mundo por slug y después por plantilla asignada.
- *
- * @param string $mundo Identificador del catálogo.
- * @return string URL usada en el historial del juego o cadena vacía si falta la página.
- */
 function bitacora_xp_enlace_mapa( $mundo ) {
     if ( 'plaza-central' === $mundo ) {
         return home_url( '/' );

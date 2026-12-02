@@ -1,7 +1,11 @@
 <?php
 /**
- * Plantilla general de página. Recorre la consulta principal de WordPress y
- * delega la presentación de cada página en template-parts/content-page.php.
+ * The template for displaying all pages
+ *
+ * This is the template that displays all pages by default.
+ * Please note that this is the WordPress construct of pages
+ * and that other 'pages' on your WordPress site may use a
+ * different template.
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *

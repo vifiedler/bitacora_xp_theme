@@ -1,7 +1,7 @@
 /**
- * BitacoraXPDescubrimientos usa fetch y BitacoraXPExtrasConfig.endpoint para consultar la API PHP de MySQL.
- * La precarga, el diario y la lectura comparten obtenerTodos(). También permite consultar por mundo o código
- * y vaciar la caché. El servicio devuelve un objeto con total y descubrimientos.
+ * Cliente AJAX de la API PHP independiente /api-bitacora/.
+ * JavaScript NO accede directamente a MySQL ni necesita conocer sus credenciales.
+ * El servicio devuelve { total: number, descubrimientos: [] }.
  */
 (function (global) {
   'use strict';
@@ -30,7 +30,6 @@
     return url.toString();
   }
 
-  /** Comparte la promesa por URL y comprueba el contrato de la API antes de entregar el catálogo a los lectores. */
   async function solicitar(parametros = {}) {
     const url = urlConsulta(parametros);
     if (cache.has(url)) return cache.get(url);
@@ -44,7 +43,7 @@
         throw new Error(`Bitácora XP: error HTTP ${respuesta.status} en api-bitacora.`);
       }
 
-      const datos = await respuesta.json();
+      const datos = await respuesta.json(); // Convierte JSON en objeto JavaScript.
       if (!datos || !Array.isArray(datos.descubrimientos)
           || typeof datos.total !== 'number') {
         throw new Error('Bitácora XP: la API devolvió un formato inesperado.');

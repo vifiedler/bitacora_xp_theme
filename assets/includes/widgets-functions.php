@@ -1,6 +1,4 @@
 <?php
-/** Registra las zonas del pie en widgets_init, selecciona el editor clásico y encola su CSS fuera de la portada. */
-
 add_filter( 'use_widgets_block_editor', '__return_false');
 function bitacora_xp_estilos_footer() {
     if ( is_front_page() ) {
@@ -12,6 +10,7 @@ function bitacora_xp_estilos_footer() {
 add_action( 'wp_enqueue_scripts', 'bitacora_xp_estilos_footer' );
 
 function bitacora_xp_zonas_footer(){
+    /*zona widget 1*/
     register_sidebar(
         array(
             'name'          => 'Footer columna 1',
@@ -22,6 +21,8 @@ function bitacora_xp_zonas_footer(){
             'after_title'   => '</h3>'
         )
     );
+    /*zona widget 1*/
+    /*zona widget 2*/
     register_sidebar(
         array(
             'name'          => 'Footer columna 2',
@@ -32,6 +33,8 @@ function bitacora_xp_zonas_footer(){
             'after_title'   => '</h3>'
         )
     );
+    /*zona widget 2*/
+    /*zona widget 3*/
     register_sidebar(
         array(
             'name'          => 'Footer columna 3',
@@ -42,6 +45,8 @@ function bitacora_xp_zonas_footer(){
             'after_title'   => '</h3>'
         )
     );
+    /*zona widget 3*/
+    /*zona widget 4*/
     register_sidebar(
         array(
             'name'          => 'Footer columna 4',
@@ -52,6 +57,8 @@ function bitacora_xp_zonas_footer(){
             'after_title'   => '</h3>'
         )
     );
+    /*zona widget 4*/
+    /*zona widget 5*/
     register_sidebar(
         array(
             'name'          => 'Footer columna 5',
@@ -62,5 +69,6 @@ function bitacora_xp_zonas_footer(){
             'after_title'   => '</h3>'
         )
     );
+    /*zona widget 5*/
 }
 add_action('widgets_init', 'bitacora_xp_zonas_footer');

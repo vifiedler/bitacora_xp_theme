@@ -18,10 +18,7 @@ function bitacora_xp_menus() {
 }
 add_action( 'after_setup_theme', 'bitacora_xp_menus' );
 
-/**
- * @param bool $movil Indica si se busca primero la ubicación móvil.
- * @return string Ubicación registrada que usará wp_nav_menu(), con respaldo en menu-1.
- */
+// Conservar la asignación anterior mientras se configura cada ubicación nueva.
 function bitacora_xp_ubicacion_menu( $movil = false ) {
     if ( $movil && has_nav_menu( 'menu-mobile' ) ) {
         return 'menu-mobile';
@@ -30,13 +27,13 @@ function bitacora_xp_ubicacion_menu( $movil = false ) {
 }
 
 
-/** Convierte la jerarquía de wp_nav_menu() en enlaces y desplegables Bootstrap. */
+/*menu wordpress*/
 class Bitacora_XP_Nav_Menu_Walker extends Walker_Nav_Menu
 {
 
     private $dropdown_icon = '<i class="bi bi-chevron-down" aria-hidden="true"></i>';
 
-    /** Utiliza wp_page_menu() cuando la ubicación todavía carece de menú asignado. */
+    // La portada también ofrece la lista de páginas cuando aún no hay un menú asignado.
     public static function fallback($args)
     {
         $args['walker'] = '';
@@ -113,3 +110,4 @@ class Bitacora_XP_Nav_Menu_Walker extends Walker_Nav_Menu
         $output .= apply_filters('walker_nav_menu_start_el', $item_output, $item, $depth, $args);
     }
 }
+/*menu wordpress*/

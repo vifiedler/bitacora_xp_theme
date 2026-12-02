@@ -1,8 +1,6 @@
 <?php
 /**
  * Template Name: GachaVault
- *
- * Plantilla de mundo. Envuelve content-page-gachavault con la cabecera y el pie del tema.
  */
 get_header();
 ?>

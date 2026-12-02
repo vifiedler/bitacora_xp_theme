@@ -1,8 +1,7 @@
 <?php
 /**
  * Carga centralizada de los recursos propios de Bitácora XP.
- * functions.php incluye este archivo para incorporar el catálogo de mapas y los hooks
- * de recursos, menús y widgets. Cada include registra sus propios callbacks.
+ * Los datos se consultan usando la REST API nativa; no registrar CPT extras.
  * @package bitacora_xp_theme
  */
 if ( ! defined( 'ABSPATH' ) ) {

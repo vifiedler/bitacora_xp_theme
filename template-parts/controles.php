@@ -1,9 +1,5 @@
 <?php
-/**
- * HUD compartido por los cuatro mundos. Busca la página publicada «controles» por slug
- * y lee sus etiquetas SCF mediante get_field(). Los textos de respaldo permiten
- * renderizar los controles cuando falta un campo. El controlador JS enlaza sus botones por ID.
- */
+/** Panel compartido por los cuatro escenarios. */
 $pagina = get_page_by_path( 'controles', OBJECT, array( 'page' ) );
 $textos = array(
 	'titulo_movimiento'          => 'Controles',

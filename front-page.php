@@ -1,6 +1,6 @@
 <?php
 /**
- * Portada de Plaza Central. Delega el contenido jugable en content-front-page.
+ * Portada de la experiencia Bitácora XP.
  *
  * @package bitacora_xp_theme
  */

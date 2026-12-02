@@ -1,6 +1,3 @@
-<?php
-/** Menú de escritorio. wp_nav_menu() utiliza la ubicación superior y el walker del tema. */
-?>
 <nav class="navbar navbar-expand-lg d-none d-lg-flex" aria-label="<?php esc_attr_e( 'Menú superior', 'bitacora_xp_theme' ); ?>">
   <div class="container">
     <?php if ( has_custom_logo() ) : ?>

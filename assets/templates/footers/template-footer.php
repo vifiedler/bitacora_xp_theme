@@ -1,6 +1,3 @@
-<?php
-/** Presenta las zonas de widgets activas y delega los créditos en footer-creditos.php. */
-?>
 <footer id="colophon" class="footer pt-5 pb-5">
     <div class="container">
         <?php if ( is_active_sidebar( 'footer_5' ) ) : ?>

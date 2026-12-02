@@ -1,6 +1,3 @@
-<?php
-/** Menú móvil. Bootstrap Collapse abre el panel y el walker del tema genera los enlaces. */
-?>
 <nav id="site-navigation" class="navbar navbar-expand-lg navbar-light nav-mobile d-lg-none" aria-label="<?php esc_attr_e( 'Menú móvil', 'bitacora_xp_theme' ); ?>">
     <!---conatiner-->
     <div class="container-fluid">

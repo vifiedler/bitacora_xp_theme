@@ -1,3 +1,3 @@
 <?php
-/** Conecta la plantilla de Entre Versos con su módulo en assets/modulos/. */
+/** Contenido de Entre Versos. */
 get_template_part( 'assets/modulos/entre-versos' );
